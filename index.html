@@ -150,6 +150,14 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);max-width:
 .pin .lab{display:flex;align-items:flex-end;gap:2px;margin-top:-4px;white-space:nowrap}
 .pin b{font-weight:400;font-size:16px;color:var(--pintx);-webkit-text-stroke:.6px var(--pintx);text-shadow:0 0 3px var(--ground),0 0 3px var(--ground),0 0 4px var(--ground);max-width:150px;overflow:hidden;text-overflow:ellipsis}
 .seg{flex-wrap:wrap}.seg button.now::after{content:"・現在";font-size:.8em}
+@media(max-width:700px){
+  .seg{display:grid;width:100%;box-sizing:border-box;grid-template-columns:repeat(3,1fr);gap:2px}
+  #priceSeg{grid-template-columns:repeat(4,1fr)}
+  .seg button{padding:6px 2px;min-width:0;white-space:nowrap;text-align:center}
+  .seg button.now::after{content:"";}
+  .seg button.now{text-decoration:underline 2px;text-underline-offset:5px}
+  .seg button.now[aria-pressed=true]{text-decoration-color:var(--btx)}
+}
 .pin.closed>svg{opacity:.5;filter:grayscale(.6)}
 #map{--ps:1;--zs:1}.pin{transform:scale(var(--ps))}#map.lo .pin b{display:none}#map.lo .pin.hot b{display:inline}
 .pin.hot{transform:scale(calc(var(--ps)*1.25));z-index:9}
