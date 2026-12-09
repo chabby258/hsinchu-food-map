@@ -197,13 +197,40 @@ body[data-v=notes] .bar,body[data-v=notes] main{display:none}
 .npage{display:none;max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 body[data-v=notes] .npage{display:block}
 .nphead h2{margin:0;font-weight:400;font-size:30px}
+.npsub{color:var(--brown);margin:2px 0 14px!important}
+.npstats{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px}
+.ns{background:var(--paper);border:2.5px solid var(--sage);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;min-width:0}
+.ns small{width:100%;font-size:14px;color:var(--brown)}
+.ns b{font-weight:400;font-size:30px;line-height:1.1;color:var(--ink)}
+.ns b.fav{font-size:18px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ns span{font-size:15px;color:var(--brown)}
+.ns.big{border-color:var(--plum)}
+.nsbar{display:block;width:100%;height:10px;border:2px solid var(--plum);margin-top:6px;background:var(--bg)}
+.nsbar i{display:block;height:100%;width:0;background:var(--plum);transition:width .4s}
+.nph{font-weight:400;font-size:21px;margin:26px 0 8px;border-bottom:2px dashed var(--sage);padding-bottom:4px}
+.nph small{font-size:14px;color:var(--brown);margin-left:6px}
+.npgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.cell{position:relative;background:var(--paper);border:2px solid var(--sage);padding:6px 4px 4px;text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.cell .hand{width:64px;height:64px;margin:0 auto}
+.cell span{display:block;font-size:13px;line-height:1.25;height:2.5em;overflow:hidden;margin-top:2px}
+.cell.no .hand{filter:grayscale(1);opacity:.32}
+.cell.no span{color:var(--brown);opacity:.75}
+.cell.yes{border-color:var(--plum)}
+.cell.yes::after{content:attr(data-n);position:absolute;right:-6px;top:-7px;min-width:22px;height:22px;line-height:20px;font-size:13px;background:var(--plum);color:var(--btx);border:2px solid var(--paper);-webkit-text-stroke:0}
+.cell:hover{border-color:var(--plum)}
+.npsync{margin-top:30px;background:var(--soft);border:2px dashed var(--sage);padding:12px 14px}
+.npsync h3{margin:0;font-weight:400;font-size:18px}
+.npsync p{margin:2px 0 8px;font-size:15px;color:var(--brown)}
+.npbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.npempty{padding:18px;text-align:center;border:2.5px dashed var(--sage);color:var(--brown)}
+@media(max-width:700px){.npstats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ns.big{grid-column:1/-1}.ns{padding:6px 8px}.ns b{font-size:24px}.ns b.fav{font-size:15px}.ns span{font-size:13px}.npgrid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.cell .hand{width:52px;height:52px}.cell span{font-size:12px}}
 .nphead p{margin:4px 0 10px}
 .nprow{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;background:var(--paper);border:2.5px solid var(--sage);padding:10px 12px;margin-top:12px;cursor:pointer}
 .nprow:hover{border-color:var(--plum)}
 .nprow h3{margin:0;font-weight:400;font-size:19px}
 .nprow .when{font-size:15px;color:var(--brown)}
 .nprow p{margin:2px 0 0}
-.npday{margin:22px 0 0;font-size:16px;color:var(--brown);border-bottom:2px dashed var(--sage);padding-bottom:2px}
+.npday{font-weight:400;margin:18px 0 0;font-size:16px;color:var(--brown);border-bottom:2px dashed var(--sage);padding-bottom:2px}
 .gomap{display:none;border:2px solid var(--plum);background:var(--bg);padding:2px 10px;font-size:15px;margin-left:6px;min-height:32px}
 body:not([data-v=map]) .gomap{display:inline-block}
 @media(max-width:700px){.tabs{padding:0}.tabs button{flex:1;justify-content:center;padding:8px 4px 6px;font-size:17px;gap:5px}.tabs svg{width:20px;height:20px}}
@@ -248,7 +275,11 @@ body:not([data-v=map]) .gomap{display:inline-block}
 .empty2{font-size:15px;color:var(--plum);margin:0 0 8px}
 .nf{display:grid;gap:8px;background:var(--soft);padding:10px}.nf label{display:grid;gap:2px;font-size:15px}
 .nf input,.nf textarea{font-size:16px;border:2px solid var(--sage);background:#fff;padding:6px 8px;min-height:40px}
-.nrow{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.rate button{border:0;background:none;font-size:26px;color:var(--line);min-width:36px;min-height:40px;padding:0}.rate button.on{color:var(--teal)}
+.nrow{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.rate button{border:0;font-size:28px;min-width:34px;min-height:40px;padding:0;color:transparent!important;-webkit-text-stroke:0!important;background:linear-gradient(90deg,var(--star) var(--p,0%),var(--line) var(--p,0%));-webkit-background-clip:text;background-clip:text}
+.rate .rv{font-size:15px;color:var(--brown);margin-left:6px;min-width:4.5em;display:inline-block}
+:root{--star:#e2a23b}
+.sr{display:inline-block;letter-spacing:1px;color:transparent!important;-webkit-text-stroke:0!important;background:linear-gradient(90deg,var(--star) var(--p),var(--line) var(--p));-webkit-background-clip:text;background-clip:text}
+.srn{font-size:.85em;color:var(--brown);margin-left:4px}
 .savemsg{font-size:15px;color:var(--green);margin-left:10px}.savebtn{justify-self:start;background:var(--ink);color:var(--btx);border:0;padding:8px 18px;min-height:44px;font-size:17px;-webkit-text-stroke:.4px var(--btx)}
 .cloudmsg{font-size:14px;color:var(--brown)}
 .bkbtn{border:2px solid var(--sage);background:var(--paper);padding:4px 12px;min-height:36px;font-size:15px}
@@ -276,9 +307,18 @@ body:not([data-v=map]) .gomap{display:inline-block}
 </main>
 <div class="fpback"></div>
 <section class="npage" id="npage" aria-label="我的心得">
-  <div class="nphead"><h2>我的心得</h2><p id="npSum"></p>
-  <p class="hint"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></p></div>
+  <div class="nphead"><h2>我的美食收集冊</h2><p class="npsub">每吃一間，就收集一格。目標：全部吃完!!!!!</p></div>
+  <div class="npstats">
+    <div class="ns big"><small>已收集</small><b id="nsShops">0</b><span id="nsTotal">/ 56 間</span><i class="nsbar"><i id="nsBar"></i></i></div>
+    <div class="ns"><small>記了幾次</small><b id="nsTimes">0</b><span>次</span></div>
+    <div class="ns"><small>平均幾顆星</small><b id="nsAvg">–</b><span id="nsAvgS"></span></div>
+    <div class="ns"><small>最常去</small><b id="nsFav" class="fav">–</b><span id="nsFavN"></span></div>
+  </div>
+  <h3 class="nph">收集冊 <small>點一格看介紹、記心得</small></h3>
+  <div class="npgrid" id="npGrid"></div>
+  <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
+  <div class="npsync"><h3>備份與同步</h3><p>心得存在這台裝置上。登入後手機和電腦會自動同步，也可以手動備份。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -676,7 +716,7 @@ const NKEY="hsinchu-food-notes-v1";let NOTES={};try{NOTES=JSON.parse(localStorag
 const saveN=()=>{try{localStorage.setItem(NKEY,JSON.stringify(NOTES))}catch(e){};window.cloudPush&&window.cloudPush()};
 const notesOf=id=>(NOTES[id]||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+const stars=n=>`<span class="sr" style="--p:${Math.max(0,Math.min(5,n))/5*100}%" role="img" aria-label="${n} 顆星">★★★★★</span><span class="srn">${(+n).toFixed(1).replace(/\.0$/,"")}</span>`;
 const avgOf=id=>{const rs=(NOTES[id]||[]).filter(x=>x.r);return rs.length?rs.reduce((a,x)=>a+x.r,0)/rs.length:0};
 const badge=id=>{const a=avgOf(id);return a?`★${(Math.round(a*10)/10).toString()}`:""};
 function noteSummary(id){const n=NOTES[id]||[];if(!n.length)return"";const rs=n.filter(x=>x.r);const avg=rs.length?(rs.reduce((a,x)=>a+x.r,0)/rs.length):0;return `吃過 ${n.length} 次${avg?"・平均 "+avg.toFixed(1)+" 顆星":""}`}
@@ -845,7 +885,7 @@ function showSheet(id){
     ${notesOf(s.id).map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}<button type="button" class="del" data-del="${esc(n.k)}">刪除</button></div>${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")||`<p class="empty2">還沒寫過心得，吃完回來記一下吧！</p>`}
     <form class="nf" data-nf="${s.id}">
       <div class="nrow"><label>日期<input type="date" name="d" value="${todayStr()}" required></label>
-      <span class="rate" role="group" aria-label="評分">${[1,2,3,4,5].map(k=>`<button type="button" data-r="${k}" aria-label="${k} 顆星">★</button>`).join("")}</span></div>
+      <span class="rate" role="group" aria-label="評分（點左半邊是半顆）">${[1,2,3,4,5].map(k=>`<button type="button" data-r="${k}" aria-label="${k} 顆星">★</button>`).join("")}<span class="rv">點左半邊是半顆</span></span></div>
       <label>點了什麼<input type="text" name="o" placeholder="例如：紅燒牛肉麵、燙青菜"></label>
       <label>心得<textarea name="t" rows="3" placeholder="好吃嗎？下次想點什麼？要排隊嗎？"></textarea></label>
       <input type="hidden" name="r" value="0"><button type="button" class="savebtn" data-save="${s.id}">記下來</button><span class="savemsg" role="status"></span>
@@ -861,7 +901,7 @@ function saveNote(f){const id=+f.dataset.nf,g=nm=>f.querySelector(`[name="${nm}"
   (NOTES[id]=NOTES[id]||[]).push(n);saveN();render();showSheet(id);
   const nn=sheet.querySelector(".notes");if(nn){nn.scrollIntoView({block:"start"});const m=nn.querySelector(".savemsg");if(m)m.textContent="已記下！"}}
 sheet.addEventListener("submit",e=>{e.preventDefault()});
-sheet.addEventListener("click",e=>{const sv=e.target.closest("[data-save]");if(sv){saveNote(sv.closest("form"));return}const rb=e.target.closest("[data-r]");if(rb){const f=rb.closest("form"),v=+rb.dataset.r;f.r.value=v;f.querySelectorAll("[data-r]").forEach(b=>b.classList.toggle("on",+b.dataset.r<=v));return}
+sheet.addEventListener("click",e=>{const sv=e.target.closest("[data-save]");if(sv){saveNote(sv.closest("form"));return}const rb=e.target.closest("[data-r]");if(rb){const f=rb.closest("form"),rc=rb.getBoundingClientRect();let v=+rb.dataset.r;if(e.detail&&e.clientX<rc.left+rc.width/2)v-=.5;if(+f.r.value===v)v=0;f.r.value=v;f.querySelectorAll("[data-r]").forEach(b=>{const k=+b.dataset.r;b.style.setProperty("--p",v>=k?"100%":v>=k-.5?"50%":"0%")});f.querySelector(".rv").textContent=v?v+" 顆星":"點左半邊是半顆";return}
   const del=e.target.closest("[data-del]");if(del){if(del.dataset.sure){NOTES[sheetId]=(NOTES[sheetId]||[]).filter(n=>n.k!==del.dataset.del);if(!NOTES[sheetId].length)delete NOTES[sheetId];saveN();render();showSheet(sheetId)}else{del.dataset.sure="1";del.textContent="確定刪除？"}return}
   if(e.target.closest("[data-close]"))closeSheet();const ed=e.target.closest("[data-edit]");if(ed)openEdit(+ed.dataset.edit)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden&&!dlg.open)closeSheet()});
@@ -919,7 +959,7 @@ const all=L.featureGroup(SHOPS.map(s=>markers[s.id]));
 const zc=()=>{const z=map.getZoom(),el=document.getElementById("map");el.classList.toggle("lo",z<14);el.style.setProperty("--zs",Math.min(2.6,Math.max(.95,2**((z-14)*.55))).toFixed(2));el.style.setProperty("--ps",Math.min(1.9,Math.max(.72,2**((z-14.6)*.5))).toFixed(2))};map.on("zoomend",zc);
 window.HD={dish,SHOPS,ROADS};
 render();map.fitBounds(L.latLngBounds(SHOPS.filter(s=>s.lat>24.77).map(s=>[s.lat,s.lng])),{padding:[20,20]});zc();
-window.FOOD={map,focus,SHOPS,dish,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
+window.FOOD={map,focus,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
 }
 </script>
 
@@ -934,7 +974,7 @@ window.FOOD={map,focus,SHOPS,dish,art,ARTKEYS:Object.keys(ART),DN:D.length,get N
     document.body.dataset.v=v;
     tabs.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
     try{localStorage.setItem(VK,v)}catch(_){}
-    if(push&&location.hash!=="#tab-"+v)history.replaceState(null,"","#tab-"+v);
+    if(push&&location.hash!=="#tab-"+v){try{history.replaceState(null,"","#tab-"+v)}catch(_){}}
     if(v==="map")setTimeout(()=>F.map.invalidateSize(),30);
     if(v==="notes")drawNotes();
     const top=tabs.getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top});
@@ -945,16 +985,27 @@ window.FOOD={map,focus,SHOPS,dish,art,ARTKEYS:Object.keys(ART),DN:D.length,get N
   function drawNotes(){
     const all=[];for(const[id,arr]of Object.entries(F.NOTES))for(const n of arr||[])all.push({id:+id,...n});
     all.sort((a,b)=>b.d.localeCompare(a.d)||b.k.localeCompare(a.k));
-    const shops=new Set(all.map(n=>n.id)).size,total=F.SHOPS.length;
-    document.getElementById("npSum").textContent=all.length?`吃過 ${shops} / ${total} 間・總共記了 ${all.length} 次`:`還沒有心得，吃完回來點店家記一下吧！（0 / ${total} 間）`;
+    const cnt={};all.forEach(n=>cnt[n.id]=(cnt[n.id]||0)+1);
+    const total=F.SHOPS.length,shops=Object.keys(cnt).length,rs=all.filter(n=>n.r);
+    const $=i=>document.getElementById(i);
+    $("nsShops").textContent=shops;$("nsTotal").textContent=`/ ${total} 間`;$("nsBar").style.width=(shops/total*100)+"%";
+    $("nsTimes").textContent=all.length;
+    const avg=rs.length?rs.reduce((a,n)=>a+n.r,0)/rs.length:0;$("nsAvg").textContent=avg?avg.toFixed(1):"–";$("nsAvgS").innerHTML=avg?F.stars(Math.round(avg*2)/2).replace(/<span class="srn">.*<\/span>$/,""):"";
+    const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    $("nsFav").textContent=fav?F.SHOPS[fav[0]].name:"–";$("nsFavN").textContent=fav?`去了 ${fav[1]} 次`:"";
+    // 收集冊：吃過的排前面
+    const order=F.SHOPS.map(s=>s.id).sort((a,b)=>(cnt[b]?1:0)-(cnt[a]?1:0));
+    $("npGrid").innerHTML=order.map(id=>{const s=F.SHOPS[id],n=cnt[id]||0;return `<button type="button" class="cell ${n?"yes":"no"}" data-shop="${id}" ${n?`data-n="${n}"`:""} title="${esc(s.name)}">${F.dish(id,64)}<span>${esc(s.name)}</span></button>`}).join("");
+    if(!all.length){$("npList").innerHTML=`<div class="npempty">還沒有紀錄喔！吃完一間，點那間店的介紹卡，往下滑就能記心得、打星星。</div>`;return}
     let html="",last="";
     for(const n of all){
-      const m=n.d.slice(0,7);if(m!==last){html+=`<h3 class="npday">${m.replace("-"," 年 ")} 月</h3>`;last=m}
+      const m=n.d.slice(0,7);if(m!==last){html+=`<h4 class="npday">${m.replace("-"," 年 ")} 月</h4>`;last=m}
       const s=F.SHOPS[n.id];if(!s)continue;
-      html+=`<div class="nprow" data-shop="${n.id}" tabindex="0" role="button">${F.dish(n.id,72)}<div><h3>${esc(s.name)}</h3><div class="when">${esc(n.d)}${n.r?"・"+"★".repeat(n.r)+"☆".repeat(5-n.r):""}</div>${n.o?`<p>點了：${esc(n.o)}</p>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</div></div>`;
+      html+=`<div class="nprow" data-shop="${n.id}" tabindex="0" role="button">${F.dish(n.id,72)}<div><h3>${esc(s.name)}</h3><div class="when">${esc(n.d)}${n.r?"・"+F.stars(n.r):""}</div>${n.o?`<p>點了：${esc(n.o)}</p>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</div></div>`;
     }
-    document.getElementById("npList").innerHTML=html;
+    $("npList").innerHTML=html;
   }
+  document.getElementById("npGrid").addEventListener("click",e=>{const r=e.target.closest("[data-shop]");if(r)F.showSheet(+r.dataset.shop)});
   document.getElementById("npList").addEventListener("click",e=>{const r=e.target.closest("[data-shop]");if(r)F.showSheet(+r.dataset.shop)});
   document.getElementById("npList").addEventListener("keydown",e=>{const r=e.target.closest("[data-shop]");if(r&&e.key==="Enter")F.showSheet(+r.dataset.shop)});
   window.afterRender=()=>{if(document.body.dataset.v==="notes")drawNotes()};
@@ -1060,7 +1111,7 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
       try{await a.signInWithPopup(auth,pv)}catch(e){if(/popup/.test(e.code||""))await a.signInWithRedirect(auth,pv);else msg.textContent="登入失敗："+(e.code||e.message)}
     };
   }
-  start().catch(e=>{msg.textContent="雲端同步暫時連不上（"+(e.message||e)+"），心得還是會先存在這台裝置。"});
+  start().catch(e=>{msg.textContent="雲端同步暫時連不上，心得先存在這台裝置。"});
 })();
 </script>
 </body>
