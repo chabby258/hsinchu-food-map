@@ -242,6 +242,7 @@ body[data-v=notes] .npage{display:block}
 .cell:hover{border-color:var(--plum)}
 .npsync{margin-top:30px;background:var(--soft);border:2px dashed var(--sage);padding:12px 14px}
 .npsync h3{margin:0;font-weight:400;font-size:18px}
+.npsync .ver{font-size:13px;color:var(--brown);margin-left:6px}
 .npsync p{margin:2px 0 8px;font-size:16px;color:var(--brown)}
 .npbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .npempty{padding:18px;text-align:center;border:2.5px dashed var(--sage);color:var(--brown)}
@@ -340,7 +341,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步</h3><p>大家記的心得都存在自己的裝置上。張恩登入後，寫的心得會同步到雲端，所有人都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 16:46</small></h3><p>大家記的心得都存在自己的裝置上。張恩登入後，寫的心得會同步到雲端，所有人都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -389,7 +390,13 @@ dialog p{font-size:17px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 版主名字：顯示在「張恩的心得」這些地方 */const OWNER="張恩";</script>
+<script>/* 版主名字：顯示在「張恩的心得」這些地方 */const OWNER="張恩";const BUILD="20261209-164602";
+/* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
+(()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
+  try{sessionStorage.setItem("upd-"+j.v,n+1)}catch(_){}location.replace(location.pathname+"?v="+encodeURIComponent(j.v)+location.hash)}).catch(()=>{})};
+ addEventListener("load",chk);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chk()});})();
+</script>
 <script>
 {
 /* ---------- 食物插畫（油畫筆觸） ---------- */
