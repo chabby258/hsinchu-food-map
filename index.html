@@ -123,7 +123,6 @@ h1{margin:0;white-space:nowrap;font-size:clamp(34px,min(5.2vw,9.5vw - 4px),76px)
 .count{margin-left:auto;color:var(--plum);font-size:18px}
 </style>
 <nav class="tabs" role="tablist" aria-label="切換頁面">
-  <span class="tbrand" aria-hidden="true">新竹吃吃探索地圖</span>
   <button type="button" role="tab" data-v="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地圖</button>
   <button type="button" role="tab" data-v="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c2-4 14-4 16 0-1 9-15 9-16 0z"/><path d="M9 5l2 4M15 4l-2 5"/></svg>店家</button>
   <button type="button" role="tab" data-v="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M9 8h6M9 12h6M9 16h4"/></svg>我的心得</button>
@@ -176,12 +175,11 @@ body.fl .loading p{margin:0;font-family:sans-serif;font-size:15px;color:var(--br
 body[data-v=map] main{grid-template-columns:minmax(0,1fr)!important}
 body[data-v=map] .bar{display:none}
 /* 地圖頁：整個版面都是地圖，沒有框 */
-body[data-v=map] .top,body[data-v=map] .topbtn{display:none!important}
-body[data-v=map]{overflow:hidden}
+body[data-v=map] .topbtn{display:none!important}
 body[data-v=map] main{padding:0!important;max-width:none!important;gap:0!important;margin:0!important}
 body[data-v=map] #map{border:0!important;height:calc(100vh - var(--tabsH,51px))!important;height:calc(100dvh - var(--tabsH,51px))!important;min-height:0!important;box-shadow:none!important}
 .tbrand{display:none}
-@media(min-width:900px){body[data-v=map] .tbrand{display:block;position:absolute;left:max(2vw,16px);top:50%;transform:translateY(-50%);font-size:22px;color:var(--ink)}}
+
 /* 地圖頁：左上角的小按鈕 */
 .mapq{position:absolute;left:10px;top:10px;right:64px;z-index:1000;display:none;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
 body[data-v=map] .mapq{display:flex}
@@ -1009,7 +1007,7 @@ const OWNER="張恩";
     if(push&&location.hash!=="#tab-"+v){try{history.replaceState(null,"","#tab-"+v)}catch(_){}}
     if(v==="map")setTimeout(()=>F.map.invalidateSize(),30);
     if(v==="notes")drawNotes();
-    if(v==="map")scrollTo(0,0);else{const top=tabs.getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top})}
+    const top=tabs.getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top});
   }
   tabs.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)});
   document.addEventListener("click",e=>{const b=e.target.closest("[data-gomap]");if(!b)return;const id=+b.dataset.gomap;go("map");setTimeout(()=>F.focus(id,false),80)});
