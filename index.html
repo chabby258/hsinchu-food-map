@@ -246,6 +246,12 @@ body.cloud:not(.owner) .nt .del{display:none}
 .loginhint{font-size:15px;color:var(--brown);margin:10px 0 0}
 .npsync .ver{font-size:13px;color:var(--brown);margin-left:6px}
 /* 地圖上「是這家！」的動態 */
+.pst{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;white-space:nowrap;font-size:15px;padding:3px 10px;color:#fff;-webkit-text-stroke:0!important;box-shadow:0 2px 0 rgba(0,0,0,.18);z-index:3;animation:pstin .3s ease-out}
+.pst::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:inherit}
+.pst.open{background:#4f7a35;border-color:#4f7a35}.pst.soon{background:#c9772a;border-color:#c9772a}.pst.shut{background:#a3433a;border-color:#a3433a}.pst.unk{background:#7a726c;border-color:#7a726c}
+.pst::after{border-top-color:currentColor}.pst.open::after{border-top-color:#4f7a35}.pst.soon::after{border-top-color:#c9772a}.pst.shut::after{border-top-color:#a3433a}.pst.unk::after{border-top-color:#7a726c}
+@keyframes pstin{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3000;background:var(--ink);color:var(--bg);-webkit-text-stroke:0;padding:8px 16px;font-size:16px;max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.2);animation:pstin .3s ease-out}
 .pin.ping{z-index:999!important}
 .pin.ping>.hand{animation:hop .55s ease-in-out 7}
 @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}60%{transform:translateY(-16px) rotate(-4deg)}}
@@ -356,7 +362,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 17:16</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 17:18</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -405,7 +411,7 @@ dialog p{font-size:17px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261209-171632";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261209-171857";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1018,7 +1024,7 @@ const all=L.featureGroup(SHOPS.map(s=>markers[s.id]));
 const zc=()=>{const z=map.getZoom(),el=document.getElementById("map");el.classList.toggle("lo",z<14);el.style.setProperty("--zs",Math.min(2.6,Math.max(.95,2**((z-14)*.55))).toFixed(2));el.style.setProperty("--ps",Math.min(1.9,Math.max(.72,2**((z-14.6)*.5))).toFixed(2))};map.on("zoomend",zc);
 window.HD={dish,SHOPS,ROADS};
 render();map.fitBounds(L.latLngBounds(SHOPS.filter(s=>s.lat>24.77).map(s=>[s.lat,s.lng])),{padding:[20,20]});zc();
-window.FOOD={map,focus,closeSheet,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
+window.FOOD={map,focus,closeSheet,status,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
 }
 </script>
 
@@ -1046,11 +1052,16 @@ window.FOOD={map,focus,closeSheet,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),
     const top=tabs.getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top});
   }
   tabs.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)});
+  function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}
   document.addEventListener("click",e=>{const b=e.target.closest("[data-gomap]");if(!b)return;const id=+b.dataset.gomap;F.closeSheet();go("map");
-    setTimeout(()=>{if(!document.getElementById("pin"+id)){const rs=document.querySelector(".fphead .reset");rs&&rs.click()}
+    setTimeout(()=>{let cleared=false;if(!document.getElementById("pin"+id)){const rs=document.querySelector(".fphead .reset");if(rs){rs.click();cleared=true}}
       const s=F.SHOPS[id];const tabs=document.querySelector(".tabs");const top=tabs.getBoundingClientRect().top+scrollY;if(scrollY<top)scrollTo({top,behavior:"smooth"});
       F.map.flyTo([s.lat,s.lng],16,{duration:.8});
-      F.map.once("moveend",()=>{const p=document.getElementById("pin"+id);if(!p)return;document.querySelectorAll(".pin.ping").forEach(x=>x.classList.remove("ping"));p.classList.add("hot","ping");setTimeout(()=>p.classList.remove("ping"),4200)});
+      F.map.once("moveend",()=>{const p=document.getElementById("pin"+id);if(!p)return;document.querySelectorAll(".pin.ping").forEach(x=>x.classList.remove("ping"));p.classList.add("hot","ping");
+        const x=F.status(s),tag=document.createElement("span");tag.className="pst "+(x.k==="o"?(x.soon?"soon":"open"):x.k==="c"?"shut":"unk");tag.textContent=x.t;
+        p.querySelectorAll(".pst").forEach(e=>e.remove());p.prepend(tag);
+        if(cleared)toast("這家剛好被篩選藏起來了，我先幫你把篩選清掉囉");
+        setTimeout(()=>p.classList.remove("ping"),4200);setTimeout(()=>tag.remove(),6500)});
     },80)});
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   let npSrc=null,npPicked=false;
