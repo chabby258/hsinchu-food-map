@@ -1015,10 +1015,10 @@ window.FOOD={map,focus,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length
   tabs.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)});
   document.addEventListener("click",e=>{const b=e.target.closest("[data-gomap]");if(!b)return;const id=+b.dataset.gomap;go("map");setTimeout(()=>F.focus(id,false),80)});
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  let npSrc=null;
+  let npSrc=null,npPicked=false;
   function drawNotes(){
     const sw=document.getElementById("npSw"),canPub=!window.cloudIsOwner&&F.PUB&&Object.keys(F.PUB).length;
-    sw.hidden=!canPub;if(!canPub)npSrc="me";else if(!npSrc)npSrc="pub";
+    sw.hidden=!canPub;if(!canPub)npSrc="me";else if(!npPicked)npSrc="pub";
     sw.querySelector('[data-src="pub"]').textContent=OWNER+"的收集冊";
     sw.querySelectorAll("[data-src]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.src===npSrc));
     document.getElementById("npTitle").textContent=npSrc==="pub"?OWNER+"的美食收集冊":"我的美食收集冊";
@@ -1045,7 +1045,7 @@ window.FOOD={map,focus,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length
     }
     $("npList").innerHTML=html;
   }
-  document.getElementById("npSw").addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(b){npSrc=b.dataset.src;drawNotes()}});
+  document.getElementById("npSw").addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(b){npSrc=b.dataset.src;npPicked=true;drawNotes()}});
   document.getElementById("npGrid").addEventListener("click",e=>{const r=e.target.closest("[data-shop]");if(r)F.showSheet(+r.dataset.shop)});
   document.getElementById("npList").addEventListener("click",e=>{const r=e.target.closest("[data-shop]");if(r)F.showSheet(+r.dataset.shop)});
   document.getElementById("npList").addEventListener("keydown",e=>{const r=e.target.closest("[data-shop]");if(r&&e.key==="Enter")F.showSheet(+r.dataset.shop)});
