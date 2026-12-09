@@ -125,7 +125,7 @@ h1{margin:0;white-space:nowrap;font-size:clamp(34px,min(5.2vw,9.5vw - 4px),76px)
 <nav class="tabs" role="tablist" aria-label="切換頁面">
   <button type="button" role="tab" data-v="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地圖</button>
   <button type="button" role="tab" data-v="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c2-4 14-4 16 0-1 9-15 9-16 0z"/><path d="M9 5l2 4M15 4l-2 5"/></svg>店家</button>
-  <button type="button" role="tab" data-v="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M9 8h6M9 12h6M9 16h4"/></svg>我的心得</button>
+  <button type="button" role="tab" data-v="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M9 8h6M9 12h6M9 16h4"/></svg>吃吃存摺</button>
 </nav>
 <nav class="bar">
   <div class="fphead"><h2>篩選</h2><div><button type="button" class="reset">全部清除</button><button type="button" class="done">完成，看地圖</button></div></div>
@@ -344,19 +344,19 @@ body:not([data-v=map]) .gomap{display:inline-block}
   </section>
 </main>
 <div class="fpback"></div>
-<section class="npage" id="npage" aria-label="我的心得">
-  <div class="nphead"><div class="npsw" id="npSw" hidden><button type="button" data-src="pub" aria-pressed="true"></button><button type="button" data-src="me" aria-pressed="false">我的收集冊</button></div><h2 id="npTitle">我的美食收集冊</h2><p class="npsub">每吃一間，就收集一格。目標：全部吃完!!!!!</p></div>
+<section class="npage" id="npage" aria-label="我們的吃吃存摺">
+  <div class="nphead"><div class="npsw" id="npSw" hidden><button type="button" data-src="pub" aria-pressed="true"></button><button type="button" data-src="me" aria-pressed="false">我的收集冊</button></div><h2 id="npTitle">我們的吃吃存摺</h2><p class="npsub">每吃一間，就存一格。目標：全部存滿!!!!!</p></div>
   <div class="npstats">
-    <div class="ns big"><small>已收集</small><b id="nsShops">0</b><span id="nsTotal">/ 56 間</span><i class="nsbar"><i id="nsBar"></i></i></div>
+    <div class="ns big"><small>已經存了</small><b id="nsShops">0</b><span id="nsTotal">/ 56 間</span><i class="nsbar"><i id="nsBar"></i></i></div>
     <div class="ns"><small>記了幾次</small><b id="nsTimes">0</b><span>次</span></div>
     <div class="ns"><small>平均幾顆星</small><b id="nsAvg">–</b><span id="nsAvgS"></span></div>
     <div class="ns"><small>最常去</small><b id="nsFav" class="fav">–</b><span id="nsFavN"></span></div>
   </div>
-  <h3 class="nph">收集冊 <small>點一格看介紹、記心得</small></h3>
+  <h3 class="nph">存摺格子 <small>點一格看介紹、記心得</small></h3>
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 17:12</small></h3><p>只有屋哩欸登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 17:16</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -405,7 +405,7 @@ dialog p{font-size:17px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得，網站上叫「屋哩欸」 */const OWNER="屋哩欸";const BUILD="20261209-171236";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261209-171632";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -929,7 +929,7 @@ function showSheet(id){
     <div class="st ${x.k}${x.soon?" soon":""}">${esc(x.t)}</div>${s.note?`<div class="note">${esc(s.note)}</div>`:""}</div></div>
   ${week?`<ul class="week">${week}</ul>`:""}
   <div class="addr">${esc(s.addr)} <button type="button" class="gomap" data-gomap="${s.id}">在地圖上看 →</button></div>
-  ${window.pubNotesHTML?window.pubNotesHTML(s.id):""}<section class="notes"><h4>${window.cloudOn?OWNER+"心得":"我的心得"}${noteSummary(s.id)?`<small>${noteSummary(s.id)}</small>`:""}</h4>
+  ${window.pubNotesHTML?window.pubNotesHTML(s.id):""}<section class="notes"><h4>${window.cloudOn?OWNER+"的心得":"我的心得"}${noteSummary(s.id)?`<small>${noteSummary(s.id)}</small>`:""}</h4>
     ${notesOf(s.id).map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}<button type="button" class="del" data-del="${esc(n.k)}">刪除</button></div>${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")||`<p class="empty2">還沒寫過心得，吃完回來記一下吧！</p>`}
     ${window.cloudIsOwner||!window.cloudOn?`<form class="nf" data-nf="${s.id}">
       <div class="nrow"><label>日期<input type="date" name="d" value="${todayStr()}" required></label>
@@ -937,7 +937,7 @@ function showSheet(id){
       <label>點了什麼<input type="text" name="o" placeholder="例如：紅燒牛肉麵、燙青菜"></label>
       <label>心得<textarea name="t" rows="3" placeholder="好吃嗎？下次想點什麼？要排隊嗎？"></textarea></label>
       <input type="hidden" name="r" value="0"><button type="button" class="savebtn" data-save="${s.id}">記下來</button><span class="savemsg" role="status"></span>
-    </form>`:`<p class="loginhint">只有屋哩欸可以記心得喔（登入在「屋哩欸收集冊」那頁最下面）</p>`}
+    </form>`:`<p class="loginhint">只有我們兩個可以記心得喔（登入在「吃吃存摺」那頁最下面）</p>`}
   </section>
   <div class="acts big"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">導航過去</a><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button></div>`;
   sheet.hidden=false;document.body.classList.add("sheet-open");
@@ -1057,9 +1057,9 @@ window.FOOD={map,focus,closeSheet,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),
   function drawNotes(){
     const sw=document.getElementById("npSw"),canPub=false;
     sw.hidden=!canPub;if(!canPub)npSrc="me";else if(!npPicked)npSrc="pub";
-    sw.querySelector('[data-src="pub"]').textContent=OWNER+"收集冊";
+    sw.querySelector('[data-src="pub"]').textContent=BOOK;
     sw.querySelectorAll("[data-src]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.src===npSrc));
-    document.getElementById("npTitle").textContent=window.cloudOn?OWNER+"收集冊":"我的美食收集冊";
+    document.getElementById("npTitle").textContent=window.cloudOn?BOOK:"我的美食收集冊";
     const SRC=npSrc==="pub"?F.PUB:F.NOTES;
     const all=[];for(const[id,arr]of Object.entries(SRC))for(const n of arr||[])all.push({id:+id,...n});
     all.sort((a,b)=>b.d.localeCompare(a.d)||b.k.localeCompare(a.k));
@@ -1147,7 +1147,7 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
   window.pubNotesHTML=id=>{
     return"";const arr=(F.PUB[id]||[]).map(n=>({...n,__pub:1})).sort((a,b)=>b.d.localeCompare(a.d));if(!arr.length)return"";
     const rs=arr.filter(n=>n.r),avg=rs.length?rs.reduce((a,n)=>a+n.r,0)/rs.length:0;
-    return `<section class="notes pubnotes"><h4>${OWNER}心得<small>吃過 ${arr.length} 次${avg?"・平均 "+avg.toFixed(1)+" 顆星":""}</small></h4>${arr.map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}</div>${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")}</section>`;
+    return `<section class="notes pubnotes"><h4>${OWNER}的心得<small>吃過 ${arr.length} 次${avg?"・平均 "+avg.toFixed(1)+" 顆星":""}</small></h4>${arr.map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}</div>${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")}</section>`;
   };
   // 張恩改過的營業時間，大家一起用（自己改過的優先）
   function applyPubHours(ph){
@@ -1176,7 +1176,7 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
       try{localStorage.setItem(NKEY,JSON.stringify(NOTES));localStorage.setItem(KEY,JSON.stringify(MINE))}catch(_){}
       last=pack();applying=false;
     }else{
-      for(const k of Object.keys(NOTES))delete NOTES[k];Object.assign(NOTES,cn);  // 只有一本：大家看的都是屋哩欸收集冊
+      for(const k of Object.keys(NOTES))delete NOTES[k];Object.assign(NOTES,cn);  // 只有一本：大家看的都是我們的吃吃存摺
       applyPubHours(ch);
     }
     refresh();
