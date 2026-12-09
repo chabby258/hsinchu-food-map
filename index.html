@@ -389,6 +389,7 @@ dialog p{font-size:17px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>/* 版主名字：顯示在「張恩的心得」這些地方 */const OWNER="張恩";</script>
 <script>
 {
 /* ---------- 食物插畫（油畫筆觸） ---------- */
@@ -740,7 +741,10 @@ const notesOf=id=>(NOTES[id]||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const stars=n=>`<span class="sr" style="--p:${Math.max(0,Math.min(5,n))/5*100}%" role="img" aria-label="${n} 顆星">★★★★★</span><span class="srn">${(+n).toFixed(1).replace(/\.0$/,"")}</span>`;
 const avgOf=id=>{const rs=(NOTES[id]||[]).filter(x=>x.r);return rs.length?rs.reduce((a,x)=>a+x.r,0)/rs.length:0};
-const badge=id=>{const a=avgOf(id);return a?`★${(Math.round(a*10)/10).toString()}`:""};
+const pubOf=id=>(!window.cloudIsOwner&&window.FOOD&&FOOD.PUB&&FOOD.PUB[id])||[];
+const pubAvg=id=>{const rs=pubOf(id).filter(x=>x.r);return rs.length?rs.reduce((a,x)=>a+x.r,0)/rs.length:0};
+const badge=id=>{const a=avgOf(id)||pubAvg(id);return a?`★${(Math.round(a*10)/10).toString()}`:""};
+function pubSummary(id){const n=pubOf(id);if(!n.length)return"";const a=pubAvg(id);return `${OWNER}吃過 ${n.length} 次${a?"・平均 "+a.toFixed(1)+" 顆星":""}`}
 function noteSummary(id){const n=NOTES[id]||[];if(!n.length)return"";const rs=n.filter(x=>x.r);const avg=rs.length?(rs.reduce((a,x)=>a+x.r,0)/rs.length):0;return `吃過 ${n.length} 次${avg?"・平均 "+avg.toFixed(1)+" 顆星":""}`}
 const dist=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t;const x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=k=>k<1?Math.round(k*1000)+" 公尺":k.toFixed(1)+" 公里";
@@ -876,7 +880,7 @@ function render(){window.afterRender&&setTimeout(window.afterRender);
     <div class="dw">${dish(s.id,96)}${badge(s.id)?`<span class="rt on">${badge(s.id)}</span>`:""}</div>
     <div><h3>${esc(s.name)}</h3>
       <div class="meta"><span class="tag">${s.g}</span>${PRICE[s.id]?`<span class="tag">每人約 ${esc(PRICE[s.id])}</span>`:""}${/不定/.test(s.note)?`<span class="tag warn">不定休・出發前先確認</span>`:""}</div>
-      <div class="far">${PRICE[s.id]?`<b class="pr">${esc(PRICE[s.id])}</b>　`:""}${travel(s.dd,originNow().label)}</div><div class="kwl">${esc(s.kw)}</div>${noteSummary(s.id)?`<div class="ate">${noteSummary(s.id)}</div>`:""}<div class="meals">${(mealsOf(s.id)||[]).length?"適合："+mealsOf(s.id).join("・"):"時段待補"}</div><div class="st ${x.k}${x.soon?" soon":""}">${esc(x.t)}</div>
+      <div class="far">${PRICE[s.id]?`<b class="pr">${esc(PRICE[s.id])}</b>　`:""}${travel(s.dd,originNow().label)}</div><div class="kwl">${esc(s.kw)}</div>${noteSummary(s.id)?`<div class="ate">${noteSummary(s.id)}</div>`:pubSummary(s.id)?`<div class="ate">${pubSummary(s.id)}</div>`:""}<div class="meals">${(mealsOf(s.id)||[]).length?"適合："+mealsOf(s.id).join("・"):"時段待補"}</div><div class="st ${x.k}${x.soon?" soon":""}">${esc(x.t)}</div>
       ${s.note?`<div class="note">${esc(s.note)}</div>`:""}
       <div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+" "+s.addr)}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button></div>
     </div></article>`}).join(""):`<div class="empty">${art("noodle",80)}<p>${st.me?"附近 3 公里內沒有符合的店":"沒有符合條件的店"}，換個條件看看～</p></div>`;
@@ -995,7 +999,6 @@ window.FOOD={map,focus,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length
 </script>
 <script>
 /* ---------- 分頁：地圖／店家／我的心得 ---------- */
-const OWNER="張恩";
 (()=>{
   const F=window.FOOD,tabs=document.querySelector(".tabs"),VK="hsinchu-food-view";
   const setH=()=>document.documentElement.style.setProperty("--tabsH",tabs.offsetHeight+"px");setH();addEventListener("resize",setH);
