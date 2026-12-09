@@ -299,6 +299,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
 .nf{display:grid;gap:8px;background:var(--soft);padding:10px}.nf label{display:grid;gap:2px;font-size:16px}
 .nf input,.nf textarea{font-size:17px;border:2px solid var(--sage);background:#fff;padding:6px 8px;min-height:40px}
 .nrow{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.rate button{border:0;font-size:28px;min-width:34px;min-height:40px;padding:0;color:transparent!important;-webkit-text-stroke:0!important;background:linear-gradient(90deg,var(--star) var(--p,0%),var(--line) var(--p,0%));-webkit-background-clip:text;background-clip:text}
+.rate{touch-action:none;user-select:none;-webkit-user-select:none;display:inline-flex;align-items:center;cursor:pointer}
 .rate .rv{font-size:16px;color:var(--brown);margin-left:6px;min-width:4.5em;display:inline-block}
 :root{--star:#e2a23b}
 .sr{display:inline-block;letter-spacing:1px;color:transparent!important;-webkit-text-stroke:0!important;background:linear-gradient(90deg,var(--star) var(--p),var(--line) var(--p));-webkit-background-clip:text;background-clip:text}
@@ -341,7 +342,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 16:46</small></h3><p>大家記的心得都存在自己的裝置上。張恩登入後，寫的心得會同步到雲端，所有人都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 16:51</small></h3><p>大家記的心得都存在自己的裝置上。張恩登入後，寫的心得會同步到雲端，所有人都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -390,7 +391,7 @@ dialog p{font-size:17px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 版主名字：顯示在「張恩的心得」這些地方 */const OWNER="張恩";const BUILD="20261209-164602";
+<script>/* 版主名字：顯示在「張恩的心得」這些地方 */const OWNER="張恩";const BUILD="20261209-165119";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -918,7 +919,7 @@ function showSheet(id){
     ${notesOf(s.id).map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}<button type="button" class="del" data-del="${esc(n.k)}">刪除</button></div>${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")||`<p class="empty2">還沒寫過心得，吃完回來記一下吧！</p>`}
     <form class="nf" data-nf="${s.id}">
       <div class="nrow"><label>日期<input type="date" name="d" value="${todayStr()}" required></label>
-      <span class="rate" role="group" aria-label="評分（點左半邊是半顆）">${[1,2,3,4,5].map(k=>`<button type="button" data-r="${k}" aria-label="${k} 顆星">★</button>`).join("")}<span class="rv">點左半邊是半顆</span></span></div>
+      <span class="rate" role="group" aria-label="評分（滑過星星選分數，可以半顆）">${[1,2,3,4,5].map(k=>`<button type="button" data-r="${k}" aria-label="${k} 顆星">★</button>`).join("")}<span class="rv">用手指滑過星星</span></span></div>
       <label>點了什麼<input type="text" name="o" placeholder="例如：紅燒牛肉麵、燙青菜"></label>
       <label>心得<textarea name="t" rows="3" placeholder="好吃嗎？下次想點什麼？要排隊嗎？"></textarea></label>
       <input type="hidden" name="r" value="0"><button type="button" class="savebtn" data-save="${s.id}">記下來</button><span class="savemsg" role="status"></span>
@@ -934,7 +935,18 @@ function saveNote(f){const id=+f.dataset.nf,g=nm=>f.querySelector(`[name="${nm}"
   (NOTES[id]=NOTES[id]||[]).push(n);saveN();render();showSheet(id);
   const nn=sheet.querySelector(".notes");if(nn){nn.scrollIntoView({block:"start"});const m=nn.querySelector(".savemsg");if(m)m.textContent="已記下！"}}
 sheet.addEventListener("submit",e=>{e.preventDefault()});
-sheet.addEventListener("click",e=>{const sv=e.target.closest("[data-save]");if(sv){saveNote(sv.closest("form"));return}const rb=e.target.closest("[data-r]");if(rb){const f=rb.closest("form"),rc=rb.getBoundingClientRect();let v=+rb.dataset.r;if(e.detail&&e.clientX<rc.left+rc.width/2)v-=.5;if(+f.r.value===v)v=0;f.r.value=v;f.querySelectorAll("[data-r]").forEach(b=>{const k=+b.dataset.r;b.style.setProperty("--p",v>=k?"100%":v>=k-.5?"50%":"0%")});f.querySelector(".rv").textContent=v?v+" 顆星":"點左半邊是半顆";return}
+/* 星星：手指或滑鼠滑過去就亮，放開就決定（可以停在半顆） */
+function showRate(f,v){f.querySelectorAll("[data-r]").forEach(b=>{const k=+b.dataset.r;b.style.setProperty("--p",v>=k?"100%":v>=k-.5?"50%":"0%")});f.querySelector(".rv").textContent=v?v+" 顆星":"用手指滑過星星"}
+function setRate(f,v){f.r.value=v;showRate(f,v)}
+function rateAt(rt,x){const bs=rt.querySelectorAll("[data-r]"),L=bs[0].getBoundingClientRect().left,R=bs[bs.length-1].getBoundingClientRect().right;const t=(x-L)/(R-L)*5;if(t<.12)return 0;return Math.min(5,Math.max(.5,Math.ceil(t*2)/2))}
+let rateDrag=null;
+sheet.addEventListener("pointerdown",e=>{const rt=e.target.closest(".rate");if(!rt)return;e.preventDefault();const f=rt.closest("form");rateDrag={rt,f};try{rt.setPointerCapture(e.pointerId)}catch(_){}setRate(f,rateAt(rt,e.clientX))});
+sheet.addEventListener("pointermove",e=>{const rt=e.target.closest(".rate");
+  if(rateDrag){setRate(rateDrag.f,rateAt(rateDrag.rt,e.clientX));return}
+  if(rt&&e.pointerType==="mouse")showRate(rt.closest("form"),rateAt(rt,e.clientX))});
+const endDrag=()=>{rateDrag=null};sheet.addEventListener("pointerup",endDrag);sheet.addEventListener("pointercancel",endDrag);
+sheet.addEventListener("pointerout",e=>{const rt=e.target.closest(".rate");if(rt&&!rateDrag&&!rt.contains(e.relatedTarget)){const f=rt.closest("form");showRate(f,+f.r.value||0)}});
+sheet.addEventListener("click",e=>{const sv=e.target.closest("[data-save]");if(sv){saveNote(sv.closest("form"));return}const rb=e.target.closest("[data-r]");if(rb){if(!e.detail){const f=rb.closest("form");setRate(f,+rb.dataset.r)}return}
   const del=e.target.closest("[data-del]");if(del){if(del.dataset.sure){NOTES[sheetId]=(NOTES[sheetId]||[]).filter(n=>n.k!==del.dataset.del);if(!NOTES[sheetId].length)delete NOTES[sheetId];saveN();render();showSheet(sheetId)}else{del.dataset.sure="1";del.textContent="確定刪除？"}return}
   if(e.target.closest("[data-close]"))closeSheet();const ed=e.target.closest("[data-edit]");if(ed)openEdit(+ed.dataset.edit)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden&&!dlg.open)closeSheet()});
