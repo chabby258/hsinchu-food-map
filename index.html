@@ -242,7 +242,17 @@ body[data-v=notes] .npage{display:block}
 .cell:hover{border-color:var(--plum)}
 .npsync{margin-top:30px;background:var(--soft);border:2px dashed var(--sage);padding:12px 14px}
 .npsync h3{margin:0;font-weight:400;font-size:18px}
+body.cloud:not(.owner) .nt .del{display:none}
+.loginhint{font-size:15px;color:var(--brown);margin:10px 0 0}
 .npsync .ver{font-size:13px;color:var(--brown);margin-left:6px}
+/* 地圖上「是這家！」的動態 */
+.pin.ping{z-index:999!important}
+.pin.ping>.hand{animation:hop .55s ease-in-out 7}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}60%{transform:translateY(-16px) rotate(-4deg)}}
+.pin.ping::before,.pin.ping::after{content:"";position:absolute;left:50%;top:38%;width:70px;height:70px;margin:-35px 0 0 -35px;border:4px solid var(--plum);border-radius:50%;animation:ripple 1.3s ease-out 3;pointer-events:none}
+.pin.ping::after{animation-delay:.65s}
+@keyframes ripple{0%{transform:scale(.4);opacity:.95}100%{transform:scale(2.4);opacity:0}}
+.pin.ping b{display:inline!important;background:var(--plum);color:var(--btx);-webkit-text-stroke-color:var(--btx);text-shadow:none;padding:0 6px}
 .who{display:inline-flex;gap:6px;align-items:center;margin-left:4px}
 .who button{border:2px solid var(--plum);background:var(--paper);padding:2px 12px;min-height:34px}
 .by{display:inline-block;font-size:13px;line-height:1.5;padding:0 7px;margin:0 6px;border:1.5px solid var(--plum);color:var(--plum);background:var(--paper);-webkit-text-stroke:0}
@@ -346,7 +356,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 17:05</small></h3><p>大家記的心得都存在自己的裝置上。張恩登入後，寫的心得會同步到雲端，所有人都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/09 17:12</small></h3><p>只有屋哩欸登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -395,7 +405,7 @@ dialog p{font-size:17px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得，網站上叫「屋哩欸」 */const OWNER="屋哩欸";const BUILD="20261209-170521";
+<script>/* 張恩和璿璿一起寫的心得，網站上叫「屋哩欸」 */const OWNER="屋哩欸";const BUILD="20261209-171236";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -753,7 +763,7 @@ const notesOf=id=>(NOTES[id]||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const stars=n=>`<span class="sr" style="--p:${Math.max(0,Math.min(5,n))/5*100}%" role="img" aria-label="${n} 顆星">★★★★★</span><span class="srn">${(+n).toFixed(1).replace(/\.0$/,"")}</span>`;
 const avgOf=id=>{const rs=(NOTES[id]||[]).filter(x=>x.r);return rs.length?rs.reduce((a,x)=>a+x.r,0)/rs.length:0};
-const pubOf=id=>(!window.cloudIsOwner&&window.FOOD&&FOOD.PUB&&FOOD.PUB[id])||[];
+const pubOf=id=>[];
 const pubAvg=id=>{const rs=pubOf(id).filter(x=>x.r);return rs.length?rs.reduce((a,x)=>a+x.r,0)/rs.length:0};
 const badge=id=>{const a=avgOf(id)||pubAvg(id);return a?`★${(Math.round(a*10)/10).toString()}`:""};
 function pubSummary(id){const n=pubOf(id);if(!n.length)return"";const a=pubAvg(id);return `${OWNER}吃過 ${n.length} 次${a?"・平均 "+a.toFixed(1)+" 顆星":""}`}
@@ -919,15 +929,15 @@ function showSheet(id){
     <div class="st ${x.k}${x.soon?" soon":""}">${esc(x.t)}</div>${s.note?`<div class="note">${esc(s.note)}</div>`:""}</div></div>
   ${week?`<ul class="week">${week}</ul>`:""}
   <div class="addr">${esc(s.addr)} <button type="button" class="gomap" data-gomap="${s.id}">在地圖上看 →</button></div>
-  ${window.pubNotesHTML?window.pubNotesHTML(s.id):""}<section class="notes"><h4>${window.cloudIsOwner?OWNER+"心得":"我的心得"}${noteSummary(s.id)?`<small>${noteSummary(s.id)}</small>`:""}</h4>
+  ${window.pubNotesHTML?window.pubNotesHTML(s.id):""}<section class="notes"><h4>${window.cloudOn?OWNER+"心得":"我的心得"}${noteSummary(s.id)?`<small>${noteSummary(s.id)}</small>`:""}</h4>
     ${notesOf(s.id).map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}<button type="button" class="del" data-del="${esc(n.k)}">刪除</button></div>${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")||`<p class="empty2">還沒寫過心得，吃完回來記一下吧！</p>`}
-    <form class="nf" data-nf="${s.id}">
+    ${window.cloudIsOwner||!window.cloudOn?`<form class="nf" data-nf="${s.id}">
       <div class="nrow"><label>日期<input type="date" name="d" value="${todayStr()}" required></label>
       <span class="rate" role="group" aria-label="評分（滑過星星選分數，可以半顆）">${[1,2,3,4,5].map(k=>`<button type="button" data-r="${k}" aria-label="${k} 顆星">★</button>`).join("")}<span class="rv">用手指滑過星星</span></span></div>
       <label>點了什麼<input type="text" name="o" placeholder="例如：紅燒牛肉麵、燙青菜"></label>
       <label>心得<textarea name="t" rows="3" placeholder="好吃嗎？下次想點什麼？要排隊嗎？"></textarea></label>
       <input type="hidden" name="r" value="0"><button type="button" class="savebtn" data-save="${s.id}">記下來</button><span class="savemsg" role="status"></span>
-    </form>
+    </form>`:`<p class="loginhint">只有屋哩欸可以記心得喔（登入在「屋哩欸收集冊」那頁最下面）</p>`}
   </section>
   <div class="acts big"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">導航過去</a><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button></div>`;
   sheet.hidden=false;document.body.classList.add("sheet-open");
@@ -1008,7 +1018,7 @@ const all=L.featureGroup(SHOPS.map(s=>markers[s.id]));
 const zc=()=>{const z=map.getZoom(),el=document.getElementById("map");el.classList.toggle("lo",z<14);el.style.setProperty("--zs",Math.min(2.6,Math.max(.95,2**((z-14)*.55))).toFixed(2));el.style.setProperty("--ps",Math.min(1.9,Math.max(.72,2**((z-14.6)*.5))).toFixed(2))};map.on("zoomend",zc);
 window.HD={dish,SHOPS,ROADS};
 render();map.fitBounds(L.latLngBounds(SHOPS.filter(s=>s.lat>24.77).map(s=>[s.lat,s.lng])),{padding:[20,20]});zc();
-window.FOOD={map,focus,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
+window.FOOD={map,focus,closeSheet,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
 }
 </script>
 
@@ -1036,15 +1046,20 @@ window.FOOD={map,focus,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length
     const top=tabs.getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top});
   }
   tabs.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b)go(b.dataset.v)});
-  document.addEventListener("click",e=>{const b=e.target.closest("[data-gomap]");if(!b)return;const id=+b.dataset.gomap;go("map");setTimeout(()=>F.focus(id,false),80)});
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-gomap]");if(!b)return;const id=+b.dataset.gomap;F.closeSheet();go("map");
+    setTimeout(()=>{if(!document.getElementById("pin"+id)){const rs=document.querySelector(".fphead .reset");rs&&rs.click()}
+      const s=F.SHOPS[id];const tabs=document.querySelector(".tabs");const top=tabs.getBoundingClientRect().top+scrollY;if(scrollY<top)scrollTo({top,behavior:"smooth"});
+      F.map.flyTo([s.lat,s.lng],16,{duration:.8});
+      F.map.once("moveend",()=>{const p=document.getElementById("pin"+id);if(!p)return;document.querySelectorAll(".pin.ping").forEach(x=>x.classList.remove("ping"));p.classList.add("hot","ping");setTimeout(()=>p.classList.remove("ping"),4200)});
+    },80)});
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   let npSrc=null,npPicked=false;
   function drawNotes(){
-    const sw=document.getElementById("npSw"),canPub=!window.cloudIsOwner&&F.PUB&&Object.keys(F.PUB).length;
+    const sw=document.getElementById("npSw"),canPub=false;
     sw.hidden=!canPub;if(!canPub)npSrc="me";else if(!npPicked)npSrc="pub";
     sw.querySelector('[data-src="pub"]').textContent=OWNER+"收集冊";
     sw.querySelectorAll("[data-src]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.src===npSrc));
-    document.getElementById("npTitle").textContent=npSrc==="pub"||window.cloudIsOwner?OWNER+"收集冊":"我的美食收集冊";
+    document.getElementById("npTitle").textContent=window.cloudOn?OWNER+"收集冊":"我的美食收集冊";
     const SRC=npSrc==="pub"?F.PUB:F.NOTES;
     const all=[];for(const[id,arr]of Object.entries(SRC))for(const n of arr||[])all.push({id:+id,...n});
     all.sort((a,b)=>b.d.localeCompare(a.d)||b.k.localeCompare(a.k));
@@ -1121,7 +1136,7 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
   const btn=document.getElementById("cloudBtn"),msg=document.getElementById("cloudMsg");
   F.PUB={};F.PUBH={};
   if(!FB_CONFIG)return;
-  btn.hidden=false;btn.textContent="☁ 登入（"+OWNER+"專用）";
+  btn.hidden=false;btn.textContent="☁ 登入（"+OWNER+"專用）";window.cloudOn=true;document.body.classList.add("cloud");
   const V="10.12.2",G=`https://www.gstatic.com/firebasejs/${V}/`;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   let fb=null,root=null,user=null,owner=false,last={notes:{},hours:{}},applying=false;
@@ -1130,7 +1145,7 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
   const refresh=()=>{render();const typing=document.activeElement&&sheet.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);if(F.sheetId!==null&&!sheet.hidden&&!typing)showSheet(F.sheetId)};
   // 介紹卡裡的「張恩的心得」（別人看的時候才顯示；張恩自己登入時就是「我的心得」）
   window.pubNotesHTML=id=>{
-    if(owner)return"";const arr=(F.PUB[id]||[]).map(n=>({...n,__pub:1})).sort((a,b)=>b.d.localeCompare(a.d));if(!arr.length)return"";
+    return"";const arr=(F.PUB[id]||[]).map(n=>({...n,__pub:1})).sort((a,b)=>b.d.localeCompare(a.d));if(!arr.length)return"";
     const rs=arr.filter(n=>n.r),avg=rs.length?rs.reduce((a,n)=>a+n.r,0)/rs.length:0;
     return `<section class="notes pubnotes"><h4>${OWNER}心得<small>吃過 ${arr.length} 次${avg?"・平均 "+avg.toFixed(1)+" 顆星":""}</small></h4>${arr.map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}</div>${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")}</section>`;
   };
@@ -1160,7 +1175,10 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
       Object.assign(MINE,ch);Object.assign(HOURS,ch);
       try{localStorage.setItem(NKEY,JSON.stringify(NOTES));localStorage.setItem(KEY,JSON.stringify(MINE))}catch(_){}
       last=pack();applying=false;
-    }else applyPubHours(ch);
+    }else{
+      for(const k of Object.keys(NOTES))delete NOTES[k];Object.assign(NOTES,cn);  // 只有一本：大家看的都是屋哩欸收集冊
+      applyPubHours(ch);
+    }
     refresh();
   }
   async function start(){
@@ -1170,7 +1188,7 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
     d.onValue(root,s=>onCloud(s.val()),()=>{});
     await a.getRedirectResult(auth).catch(()=>{});
     a.onAuthStateChanged(auth,async u=>{
-      user=u;owner=false;window.cloudIsOwner=false;
+      user=u;owner=false;window.cloudIsOwner=false;document.body.classList.remove("owner");
       if(!u){btn.textContent="☁ 登入（"+OWNER+"專用）";msg.textContent="";refresh();return}
       btn.textContent="登出";msg.textContent="確認中…";
       try{
@@ -1179,11 +1197,12 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
       try{
         // 把這台裝置原本的心得併進雲端
         const cloud=(await d.get(root)).val()||{},cn=parse(cloud.notes),merged={notes:{},hours:{}};
-        const ids=new Set([...Object.keys(cn),...Object.keys(NOTES)]);
-        for(const k of ids){const have=new Set((cn[k]||[]).map(n=>n.k));const all=[...(cn[k]||[]),...(NOTES[k]||[]).filter(n=>!have.has(n.k))];if(all.length)merged.notes[k]=JSON.stringify(all)}
+        let LOC={};try{LOC=JSON.parse(localStorage.getItem(NKEY)||"{}")}catch(_){}
+        const ids=new Set([...Object.keys(cn),...Object.keys(LOC)]);
+        for(const k of ids){const have=new Set((cn[k]||[]).map(n=>n.k));const all=[...(cn[k]||[]),...(LOC[k]||[]).filter(n=>!have.has(n.k))];if(all.length)merged.notes[k]=JSON.stringify(all)}
         merged.hours=Object.assign({},cloud.hours||{});for(const[k,v]of Object.entries(MINE))if(!(k in merged.hours))merged.hours[k]=JSON.stringify(v);
         await d.update(root,{notes:merged.notes,hours:merged.hours});
-        owner=true;window.cloudIsOwner=true;msg.textContent="已同步 ✓，大家都看得到";
+        owner=true;window.cloudIsOwner=true;document.body.classList.add("owner");msg.textContent="已同步 ✓，大家都看得到";
         onCloud({notes:merged.notes,hours:merged.hours});
       }catch(e){msg.textContent="連線失敗："+(e.code||e.message)}
     });
