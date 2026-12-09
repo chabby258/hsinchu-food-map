@@ -126,6 +126,7 @@ h1{margin:0;white-space:nowrap;font-size:clamp(34px,min(5.2vw,9.5vw - 4px),76px)
   <button type="button" role="tab" data-v="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18M9 8h6M9 12h6M9 16h4"/></svg>我的心得</button>
 </nav>
 <nav class="bar">
+  <div class="fphead"><h2>篩選</h2><div><button type="button" class="reset">全部清除</button><button type="button" class="done">完成，看地圖</button></div></div>
   <div class="in">
     <div class="row">
       <div class="seg" role="group" aria-label="用餐時段">
@@ -163,7 +164,30 @@ main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);max-width:
 .tabs button:hover{color:var(--ink)}
 .bar{top:var(--tabsH,51px)!important}
 body[data-v=map] main{grid-template-columns:minmax(0,1fr)!important}
-body[data-v=map] .bar{position:static!important}
+body[data-v=map] .bar{display:none}
+body[data-v=map] #map{height:calc(100vh - var(--tabsH,51px) - 32px)!important}
+/* 地圖頁：左上角的小按鈕 */
+.mapq{position:absolute;left:10px;top:10px;right:64px;z-index:1000;display:none;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+body[data-v=map] .mapq{display:flex}
+.mapq>*{pointer-events:auto}
+.mapq select,.mapq button{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:2.5px solid var(--plum);border-radius:0;min-height:40px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.12);-webkit-text-stroke:inherit}
+.mapq select{appearance:none;-webkit-appearance:none;padding-right:30px!important;cursor:pointer;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 12 8%22%3E%3Cpath d=%22M1 1l5 5 5-5%22 fill=%22none%22 stroke=%22%23704826%22 stroke-width=%222%22/%3E%3C/svg%3E") no-repeat right 10px center/12px 8px!important}
+.mapq button[aria-pressed=true]{background:var(--teal)}
+.mapq .fbtn{background:var(--plum);color:var(--btx);border-color:var(--plum);-webkit-text-stroke-color:var(--btx)}
+.mapq .fbtn b{display:inline-block;min-width:20px;margin-left:4px;background:var(--btx);color:var(--plum);font-weight:400;font-size:14px;line-height:20px;text-align:center;-webkit-text-stroke:0}
+.mapq .fbtn b:empty{display:none}
+.mapq .mc{background:var(--paper);border:2px solid var(--sage);padding:2px 10px;font-size:15px;color:var(--brown)}
+/* 篩選面板 */
+.fphead{display:none}
+body[data-v=map].fopen .bar{display:block;position:fixed!important;top:var(--tabsH,51px)!important;left:0;right:0;z-index:1500;max-height:calc(100vh - var(--tabsH,51px) - 20px);overflow:auto;box-shadow:0 12px 30px rgba(0,0,0,.18);border-bottom:3px solid var(--plum)}
+body[data-v=map].fopen .fphead{display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto 6px}
+.fphead h2{margin:0;font-weight:400;font-size:21px}
+.fphead div{display:flex;gap:8px}
+.fphead button{border:2.5px solid var(--plum);background:var(--paper);padding:4px 14px;min-height:40px}
+.fphead .done{background:var(--plum);color:var(--btx);-webkit-text-stroke-color:var(--btx)}
+.fpback{display:none;position:fixed;inset:0;z-index:1400;background:rgba(40,30,25,.28)}
+body[data-v=map].fopen .fpback{display:block}
+@media(max-width:700px){.mapq{left:8px;top:8px;right:8px;gap:6px}.mapq select,.mapq button{font-size:15px;padding:3px 8px;min-height:38px}.mapq select{padding-right:26px!important;background-position:right 8px center!important}.mapq .mc{display:none}body[data-v=map] .leaflet-control-zoom{display:none}body[data-v=map] .leaflet-top.leaflet-right{top:50px}}
 body[data-v=map] main>section{display:none}
 body[data-v=map] #map{position:relative!important;top:0!important;height:calc(100vh - var(--tabsH,51px) - 40px)!important;min-height:420px}
 body[data-v=list] #map{display:none}
@@ -250,6 +274,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
     <div class="list" id="list"></div>
   </section>
 </main>
+<div class="fpback"></div>
 <section class="npage" id="npage" aria-label="我的心得">
   <div class="nphead"><h2>我的心得</h2><p id="npSum"></p>
   <p class="hint"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></p></div>
@@ -672,7 +697,7 @@ const chips=document.getElementById("chips");
 chips.innerHTML=GROUPS.map(([g,a])=>{const n=SHOPS.filter(x=>x.g===g).length;return n?`<button class="chip" data-cat="${g}" aria-pressed="false">${art(a,34)}${g}<span class="n">${n}</span></button>`:""}).join("");
 
 /* ---------- 地圖 ---------- */
-const map=L.map("map",{zoomControl:true}).setView([24.808,120.99],13);
+const map=L.map("map",{zoomControl:true}).setView([24.808,120.99],13);map.zoomControl.setPosition("topright");
 
 map.attributionControl.addAttribution("道路資料 © OpenStreetMap");
 /* 道路：蠟筆線條 */
@@ -739,7 +764,7 @@ function loadStreets(){
 }
 /* 我現在的位置 */
 let meLive=null,meAcc=null,watchId=null,firstFix=true;
-const LocCtl=L.Control.extend({options:{position:"topleft"},onAdd(){const b=L.DomUtil.create("button","locbtn");b.type="button";b.title="顯示我現在的位置";b.setAttribute("aria-label","顯示我現在的位置");b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="4" fill="#5b8fd9"/><circle cx="12" cy="12" r="8" fill="none" stroke="#2f1b25" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#2f1b25" stroke-width="2" stroke-linecap="round"/></svg>';L.DomEvent.disableClickPropagation(b);b.onclick=toggleLive;return b}});
+const LocCtl=L.Control.extend({options:{position:"topright"},onAdd(){const b=L.DomUtil.create("button","locbtn");b.type="button";b.title="顯示我現在的位置";b.setAttribute("aria-label","顯示我現在的位置");b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="4" fill="#5b8fd9"/><circle cx="12" cy="12" r="8" fill="none" stroke="#2f1b25" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#2f1b25" stroke-width="2" stroke-linecap="round"/></svg>';L.DomEvent.disableClickPropagation(b);b.onclick=toggleLive;return b}});
 map.addControl(new LocCtl());
 function toggleLive(){
   const btn=document.querySelector(".locbtn");
@@ -930,6 +955,40 @@ window.FOOD={map,focus,SHOPS,dish,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY
   document.getElementById("npList").addEventListener("click",e=>{const r=e.target.closest("[data-shop]");if(r)F.showSheet(+r.dataset.shop)});
   document.getElementById("npList").addEventListener("keydown",e=>{const r=e.target.closest("[data-shop]");if(r&&e.key==="Enter")F.showSheet(+r.dataset.shop)});
   window.afterRender=()=>{if(document.body.dataset.v==="notes")drawNotes()};
+
+  /* 地圖頁：左上角小按鈕＋收起來的篩選面板 */
+  const q=document.createElement("div");q.className="mapq";
+  q.innerHTML=`<select aria-label="用餐時段">${[...document.querySelectorAll("[data-list]")].map(b=>`<option value="${b.dataset.list}">${b.textContent}</option>`).join("")}</select><button type="button" data-px="openBtn" aria-pressed="false">營業中</button><button type="button" data-px="freshBtn" aria-pressed="false">沒吃過</button><button type="button" class="fbtn">篩選<b></b></button><span class="mc"></span>`;
+  document.getElementById("map").appendChild(q);L.DomEvent.disableClickPropagation(q);L.DomEvent.disableScrollPropagation(q);
+  const sel=q.querySelector("select");
+  sel.addEventListener("change",()=>document.querySelector(`[data-list="${sel.value}"]`).click());
+  q.querySelectorAll("[data-px]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.px).click()));
+  const openF=o=>{document.body.classList.toggle("fopen",o)};
+  q.querySelector(".fbtn").addEventListener("click",()=>openF(true));
+  document.querySelector(".fpback").addEventListener("click",()=>openF(false));
+  document.querySelector(".fphead .done").addEventListener("click",()=>openF(false));
+  addEventListener("keydown",e=>{if(e.key==="Escape")openF(false)});
+  document.querySelector(".fphead .reset").addEventListener("click",()=>{
+    const P=x=>x&&x.getAttribute("aria-pressed")==="true";
+    if(!P(document.querySelector('[data-list="all"]')))document.querySelector('[data-list="all"]').click();
+    if(!P(document.querySelector('[data-price="all"]')))document.querySelector('[data-price="all"]').click();
+    document.querySelectorAll('.chip[aria-pressed="true"]').forEach(b=>b.click());
+    ["openBtn","freshBtn","nearSort"].forEach(i=>{const b=document.getElementById(i);if(P(b))b.click()});
+    const f=document.querySelector('.from button[aria-pressed="true"]');if(f)f.click();
+  });
+  function syncQ(){
+    const P=x=>x&&x.getAttribute("aria-pressed")==="true";
+    const cur=document.querySelector('[data-list][aria-pressed="true"]');if(cur)sel.value=cur.dataset.list;
+    q.querySelectorAll("[data-px]").forEach(b=>b.setAttribute("aria-pressed",P(document.getElementById(b.dataset.px))));
+    let n=document.querySelectorAll('.chip[aria-pressed="true"]').length;
+    if(!P(document.querySelector('[data-price="all"]')))n++;
+    if(P(document.getElementById("nearSort")))n++;
+    if(document.querySelector('.from button[aria-pressed="true"]'))n++;
+    q.querySelector(".fbtn b").textContent=n||"";
+    q.querySelector(".mc").textContent=document.getElementById("count").textContent;
+  }
+  document.querySelector(".bar").addEventListener("click",()=>setTimeout(syncQ,0));
+  const prevAR=window.afterRender;window.afterRender=()=>{prevAR&&prevAR();syncQ()};syncQ();
   let start=location.hash.replace(/^#(tab-)?/,"");if(!start){try{start=localStorage.getItem(VK)||"map"}catch(_){start="map"}}
   if(/^#(map|list)$/.test(location.hash))requestAnimationFrame(()=>scrollTo(0,0));
   go(start);
