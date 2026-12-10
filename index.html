@@ -440,7 +440,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 11:07</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 11:08</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -489,7 +489,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-110707";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-110854";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -731,7 +731,7 @@ const D=[];
 const dish=(i,w)=>pimg("d"+i,w)||`<svg class="hand" viewBox="0 0 100 100" width="${w}" height="${w}" aria-hidden="true">${paintInk(layered("d"+i,D[i]))}</svg>`;
 /* 評論最常提到的菜（2026/12/8 Google 地圖） */
 const KW=["宮保雞丁、三杯雞、蒸蛋","炸物、辣椒、花生醬漢堡","河粉、米線、炸春捲","紅糟肉圓、魚丸、肉湯","唐揚雞、咖哩、照燒雞腿","雞腿、carbonara、燉飯","臭豆腐、檸檬蝦、泰國蝦","巴斯克、戚風蛋糕、抹茶","滷味、滷肉飯、麻醬麵","柚子胡椒、明太子、壽喜燒","龍蝦、生魚片、干貝","叉燒飯、拉麵","叉燒酥、腐皮卷、灌湯包","燻鮭魚、長棍、麵包棒","炸雞、鴨、酪梨","牛肉麵、炸醬麵、滷味","提拉米蘇、鴨胸、菲力","紅油抄手、餛飩麵、滷肉飯","打拋、月亮蝦餅、椒麻雞","蔥爆牛肉、酸菜魚、雞丁","烤串、剝皮辣椒、鱈魚","煎餅、烤肉、炸醬麵","炒粿條、酸辣、蝦餅","豬腳、蝦餅、打拋","海鮮丼、生魚片、軟殼蟹","海鮮、生魚片、鵝肉","生魚片、握壽司、海膽","鴨胸、燉飯、干貝","干貝、海膽、牛排","墨魚、戰斧、虎蝦","雞湯、菲力、寬麵條","松露、干貝、牛小排","烤鴨、燒鵝、菜飯","紅油抄手、四季豆、怪味雞","口水雞、宮保雞丁、砂鍋","鵝肉、扣肉、客家小炒","檸檬蝦、泰國蝦、麻油","小籠包、貢丸、蛋花湯","滷肉飯、絲瓜、小卷","炒飯、排骨、酸菜魚","紅豆、芋頭、剉冰","煎餅、海鮮、烤肉","蝦餃、小籠包、排骨","牛肉麵、水餃、牛筋","鴨肉飯、炒麵、鴨血","牛肉麵、滷味、水餃","菠蘿麵包、蛋塔、滷味","水餃、拌麵、仙草","炒飯、排骨、紅油抄手","粗麵、細麵、雞湯、叉燒飯","炕鍋、孜然、羊排、燉飯","舒肥雞、雞白湯拉麵、干貝","人蔘雞湯、蓮子、宵夜","魚丸湯、滷肉飯、貢丸","黑乾麵、滷肉飯、貢丸、血湯","羊肉炒麵、羊肉湯、燴飯","娘惹糕、仁當牛肉、薑黃飯","豬排咖哩、竹莢魚、紅酒燉牛肉","茶泡飯、明太子、炸雞","明太子、海膽、干貝","豆漿豆花、芋圓、糖水","肉骨茶、叉燒、咖椰吐司","雞蛋沙拉三明治、戚風、可可","涼麵、煎餅果子、拌麵","手工粄、布丁、可麗露","奶茶、戚風蛋糕、伯爵","奶油蒜蝦、鯖魚定食、燉牛肉"];
-const GRP={50:"鍋物",0:"中式港式",4:"輕食",5:"西式速食",19:"中式港式",25:"中式港式",32:"中式港式",46:"咖啡甜點",62:"咖啡甜點"};
+const GRP={50:"鍋物",0:"中式港式",4:"輕食",5:"西式速食",19:"中式港式",25:"中式港式",32:"中式港式",46:"小吃夜市",62:"咖啡甜點"};
 
 
 /* ---------- 店家資料（來自你的 Google 地圖清單；分類是我依店名判斷，可改） ---------- */
