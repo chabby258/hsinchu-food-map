@@ -140,22 +140,22 @@ h1{margin:0;white-space:nowrap;font-size:clamp(34px,min(5.2vw,9.5vw - 4px),76px)
 <nav class="bar">
   <div class="fphead"><h2>篩選</h2><div><button type="button" class="reset">全部清除</button><button type="button" class="done">完成，看地圖</button></div></div>
   <div class="in">
-    <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="qIn" placeholder="搜尋店名、菜名、筆記…（例如：拉麵、豆花、訂位）" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" aria-label="清除搜尋" hidden>×</button></div>
-    <div class="row">
-      <div class="seg" role="group" aria-label="用餐時段">
-        <button data-list="all" aria-pressed="true">全部時段</button>
+    <div class="srow"><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="qIn" placeholder="搜尋店名、菜名、筆記…" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" aria-label="清除搜尋" hidden>×</button></div><button type="button" class="tog pick" id="drawBtn">🎲 抽籤</button></div>
+    <div class="seg meal" role="group" aria-label="用餐時段">
+        <button data-list="all" aria-pressed="true">全部</button>
         <button data-list="早餐" aria-pressed="false">早餐</button>
         <button data-list="午餐" aria-pressed="false">午餐</button>
         <button data-list="下午茶" aria-pressed="false">下午茶</button>
         <button data-list="晚餐" aria-pressed="false">晚餐</button>
         <button data-list="宵夜" aria-pressed="false">宵夜</button>
       </div>
-      <button class="tog" id="openBtn" aria-pressed="false">現在營業中</button><button class="tog" id="freshBtn" aria-pressed="false">還沒吃過</button><button class="tog" id="nearSort" aria-pressed="false">由近到遠</button><button class="tog" id="ateBtn" aria-pressed="false">只看吃過的</button><button type="button" class="tog pick" id="drawBtn">🎲 抽籤：今天吃什麼？</button>
-      <div class="from" role="group" aria-label="從哪裡找附近"><span>附近：</span><button data-from="gps" aria-pressed="false">我現在的位置</button><button data-from="home" aria-pressed="false">家</button><button data-from="w1" aria-pressed="false">張忠謀大樓</button><button data-from="w2" aria-pressed="false">縣政府</button></div>
-      <span class="seg" role="group" aria-label="價位" id="priceSeg"><button data-price="all" aria-pressed="true">不限價位</button><button data-price="200 以內" aria-pressed="false">$200 以內</button><button data-price="200–400" aria-pressed="false">$200–400</button><button data-price="400 以上" aria-pressed="false">$400 以上</button></span>
-      <span class="count" id="count"></span>
-    </div>
     <div class="chips" id="chips" role="group" aria-label="分類"></div>
+    <div class="qrow"><button class="tog" id="openBtn" aria-pressed="false">營業中</button><button class="tog" id="freshBtn" aria-pressed="false">沒吃過</button><button class="tog" id="ateBtn" aria-pressed="false">吃過的</button><button type="button" class="tog morebtn" id="moreBtn" aria-expanded="false">篩選<b></b><i aria-hidden="true">▾</i></button></div>
+    <div class="more" id="moreBox">
+      <div class="mline"><span class="ml">價位</span><span class="seg" role="group" aria-label="價位" id="priceSeg"><button data-price="all" aria-pressed="true">不限價位</button><button data-price="200 以內" aria-pressed="false">$200 以內</button><button data-price="200–400" aria-pressed="false">$200–400</button><button data-price="400 以上" aria-pressed="false">$400 以上</button></span></div>
+      <div class="mline"><span class="ml">附近</span><div class="from" role="group" aria-label="從哪裡找附近"><button data-from="gps" aria-pressed="false">我現在的位置</button><button data-from="home" aria-pressed="false">家</button><button data-from="w1" aria-pressed="false">張忠謀大樓</button><button data-from="w2" aria-pressed="false">縣政府</button></div><button class="tog" id="nearSort" aria-pressed="false">由近到遠</button></div>
+    </div>
+    <span class="count" id="count"></span>
   </div>
 </nav>
 
@@ -422,6 +422,37 @@ body:not([data-v=map]) .gomap{display:inline-block}
 .empty{padding:30px;text-align:center;border:2.5px dashed var(--sage);border-radius:0}
 .hint{font-size:18px;color:var(--plum);margin:0}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#map{position:relative;top:0;height:58vh}}
+
+/* 店家頁篩選列（整理版） */
+.srow{display:flex;gap:8px;align-items:stretch;max-width:700px}
+.srow .srch{flex:1;margin:0;max-width:none}
+.srow .pick{flex:none;white-space:nowrap;min-height:0}
+.seg.meal{max-width:700px}
+.qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:700px}
+.qrow .tog{padding:6px 4px;min-height:42px;white-space:nowrap}
+.morebtn{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.morebtn b{display:inline-block;min-width:20px;background:var(--plum);color:var(--btx);font-weight:400;font-size:15px;line-height:20px;text-align:center;-webkit-text-stroke:0}
+.morebtn b:empty{display:none}
+.morebtn i{font-style:normal;font-size:14px;transition:transform .2s}
+.morebtn[aria-expanded=true]{background:var(--soft2)}.morebtn[aria-expanded=true] i{transform:rotate(180deg)}
+.more{display:none;flex-direction:column;gap:8px;border:2.5px dashed var(--sage);padding:10px;max-width:700px;box-sizing:border-box}
+.more.on{display:flex}
+.mline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mline .ml{flex:none;width:2.6em;font-size:18px;color:var(--brown)}
+.mline #priceSeg{flex:1}
+.mline .from{display:contents}
+.mline .from button,.mline #nearSort{min-height:40px;padding:4px 10px}
+.bar .count{display:block;margin:0;text-align:right;font-size:16px;color:var(--brown)}
+body[data-v=map].fopen .more{display:flex;border:0;padding:0}
+body[data-v=map].fopen .morebtn,body[data-v=map].fopen #drawBtn{display:none}
+body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
+@media(max-width:700px){
+  .seg.meal{grid-template-columns:repeat(6,1fr)}
+  .seg.meal button{font-size:17px;padding:6px 0}
+  .mline #priceSeg{grid-template-columns:repeat(4,1fr)}
+  .mline #priceSeg button{font-size:16px}
+  .mline .ml{width:100%}
+}
 </style>
 <main>
   <div id="map" aria-label="新竹美食地圖"></div>
@@ -450,7 +481,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 17:04</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 17:15</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -499,7 +530,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-170444";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-171514";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1286,7 +1317,7 @@ window.FOOD={LIVE,map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOP
 
   /* 地圖頁：左上角小按鈕＋收起來的篩選面板 */
   const q=document.createElement("div");q.className="mapq";
-  q.innerHTML=`<select aria-label="用餐時段">${[...document.querySelectorAll("[data-list]")].map(b=>`<option value="${b.dataset.list}">${b.textContent}</option>`).join("")}</select><button type="button" data-px="openBtn" aria-pressed="false">營業中</button><button type="button" data-px="freshBtn" aria-pressed="false">沒吃過</button><button type="button" class="fbtn">篩選<b></b></button><span class="mc"></span>`;
+  q.innerHTML=`<select aria-label="用餐時段">${[...document.querySelectorAll("[data-list]")].map(b=>`<option value="${b.dataset.list}">${b.dataset.list==="all"?"全部時段":b.textContent}</option>`).join("")}</select><button type="button" data-px="openBtn" aria-pressed="false">營業中</button><button type="button" data-px="freshBtn" aria-pressed="false">沒吃過</button><button type="button" class="fbtn">篩選<b></b></button><span class="mc"></span>`;
   document.getElementById("map").appendChild(q);L.DomEvent.disableClickPropagation(q);L.DomEvent.disableScrollPropagation(q);
 
   /* 地圖頁也有搜尋框 */
@@ -1326,6 +1357,12 @@ window.FOOD={LIVE,map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOP
   const openDraw=()=>{dbg.hidden=false;stage.innerHTML="";pool();draw()};
   const closeDraw=()=>{dbg.hidden=true};
   document.getElementById("drawBtn").addEventListener("click",openDraw);
+  /* 店家頁：「篩選」收合價位、附近 */
+  {const mb=document.getElementById("moreBtn"),mx=document.getElementById("moreBox");
+   const P=x=>x&&x.getAttribute("aria-pressed")==="true";
+   const upd=()=>{let n=0;if(!P(document.querySelector('[data-price="all"]')))n++;if(P(document.getElementById("nearSort")))n++;if(document.querySelector('.from button[aria-pressed="true"]'))n++;mb.querySelector("b").textContent=n||""};
+   mb.addEventListener("click",()=>{const o=!mx.classList.contains("on");mx.classList.toggle("on",o);mb.setAttribute("aria-expanded",o)});
+   document.querySelector(".bar").addEventListener("click",()=>setTimeout(upd,0));upd();}
   dbg.addEventListener("click",e=>{
     if(e.target===dbg||e.target.closest(".x"))return closeDraw();
     if(e.target.closest("[data-dagain]"))return draw();
