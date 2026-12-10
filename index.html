@@ -449,7 +449,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 15:46</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 15:53</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -498,7 +498,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-154645";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-155349";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -863,8 +863,14 @@ function mealsOf(id){
     for(const d of Object.keys(h))for(const r of h[d]){let[x,y]=r.split("-").map(toMin);if(y<=x)y+=1440;
       for(const sh of[0,1440]){const ov=Math.min(y,b+sh)-Math.max(x,a+sh);if(ov>=need)ok=true}}
     if(ok)out.push(name)}
-  return out;
+  // 下午茶只放甜點、咖啡廳、冰品、麵包；這些店也不算正餐
+  const sw=SWEETS.has(SHOPS[id].g)||TEA_IDS.has(id);
+  if(sw){const r=out.filter(n=>n==="宵夜");
+    let tea=false;for(const d of Object.keys(h))for(const rg of h[d]){let[x,y]=rg.split("-").map(toMin);if(y<=x)y+=1440;if(Math.min(y,1020)-Math.max(x,840)>=30)tea=true}
+    return tea?["下午茶",...r]:r}
+  return out.filter(n=>n!=="下午茶");
 }
+const SWEETS=new Set(["咖啡甜點","冰品豆花"]),TEA_IDS=new Set([46]);  /* 46 美乃斯食品行（麵包店） */
 function nowMeal(){const m=new Date().getHours()*60+new Date().getMinutes();const t=m<300?m+1440:m;const f=MEALS.find(([,a,b])=>t>=a&&t<b);return f?f[0]:null}
 /* ---------- 狀態與工具 ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
