@@ -256,7 +256,14 @@ body[data-v=notes] .npage{display:block}
 .cell.yes::after{content:attr(data-n);position:absolute;right:-6px;top:-7px;min-width:22px;height:22px;line-height:20px;font-size:15px;background:var(--plum);color:var(--btx);border:2px solid var(--paper);-webkit-text-stroke:0}
 .cell:hover{border-color:var(--plum)}
 .phl{display:block;margin-top:6px}
-.phl input{display:block;margin-top:4px;font-size:16px;max-width:100%}
+.phrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.phbtn{position:relative;display:inline-flex;align-items:center;border:2.5px solid var(--plum);background:var(--paper);padding:5px 14px;min-height:44px;cursor:pointer;color:var(--ink)}
+.phbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:0}
+.phbtn:focus-within{outline:3px solid var(--teal)}
+input[type=date],input[type=time],input,textarea,select,button{font-family:inherit}
+input[type=date]::-webkit-datetime-edit{font-family:inherit}
+.phname{font-size:16px;color:var(--brown);max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phclr{border:0;background:none;color:var(--brown);text-decoration:underline;padding:4px 6px;min-height:40px}
 .phprev{display:block;max-width:160px;max-height:160px;margin-top:6px;border:2px solid var(--line);object-fit:cover}
 .nphoto{display:block;border:2px solid var(--line);background:var(--bg);padding:2px;margin:6px 0 2px;cursor:zoom-in;font-size:16px;min-height:40px}
 .nphoto img{display:block;width:140px;height:140px;object-fit:cover}
@@ -442,7 +449,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 11:15</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 11:25</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -491,7 +498,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-111526";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-112551";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1048,7 +1055,7 @@ function showSheet(id){
       <span class="rate" role="group" aria-label="評分（滑過星星選分數，可以半顆）">${[1,2,3,4,5].map(k=>`<button type="button" data-r="${k}" aria-label="${k} 顆星">★</button>`).join("")}<span class="rv">用手指滑過星星</span></span></div>
       <label>點了什麼<input type="text" name="o" placeholder="例如：紅燒牛肉麵、燙青菜"></label>
       <label>心得<textarea name="t" rows="3" placeholder="好吃嗎？下次想點什麼？要排隊嗎？"></textarea></label>
-      <label class="phl">照片（可以不放）<input type="file" name="ph" accept="image/*"></label><img class="phprev" alt="" hidden>
+      <div class="phl">照片（可以不放）<div class="phrow"><label class="phbtn">📷 選一張照片<input type="file" name="ph" accept="image/*"></label><span class="phname">還沒選照片</span><button type="button" class="phclr" hidden>拿掉</button></div></div><img class="phprev" alt="" hidden>
       <input type="hidden" name="r" value="0"><button type="button" class="savebtn" data-save="${s.id}">記下來</button><span class="savemsg" role="status"></span>
     </form>`:`<p class="loginhint">只有我們兩個可以記心得喔（登入在「吃吃存摺」那頁最下面）</p>`}
   </section>
@@ -1081,7 +1088,9 @@ sheet.addEventListener("pointermove",e=>{const rt=e.target.closest(".rate");
   if(rt&&e.pointerType==="mouse")showRate(rt.closest("form"),rateAt(rt,e.clientX))});
 const endDrag=()=>{rateDrag=null};sheet.addEventListener("pointerup",endDrag);sheet.addEventListener("pointercancel",endDrag);
 sheet.addEventListener("pointerout",e=>{const rt=e.target.closest(".rate");if(rt&&!rateDrag&&!rt.contains(e.relatedTarget)){const f=rt.closest("form");showRate(f,+f.r.value||0)}});
-sheet.addEventListener("change",e=>{if(e.target.name!=="ph")return;const f=e.target.files[0],pv=e.target.closest("form").querySelector(".phprev");if(f){pv.src=URL.createObjectURL(f);pv.hidden=false}else pv.hidden=true});
+function phShow(fm){const inp=fm.querySelector('[name="ph"]'),f=inp.files[0],pv=fm.querySelector(".phprev");fm.querySelector(".phname").textContent=f?f.name:"還沒選照片";fm.querySelector(".phclr").hidden=!f;if(f){pv.src=URL.createObjectURL(f);pv.hidden=false}else{pv.hidden=true;pv.removeAttribute("src")}}
+sheet.addEventListener("change",e=>{if(e.target.name==="ph")phShow(e.target.closest("form"))});
+sheet.addEventListener("click",e=>{const c=e.target.closest(".phclr");if(!c)return;const fm=c.closest("form");fm.querySelector('[name="ph"]').value="";phShow(fm)});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-photo]");if(!b)return;e.stopPropagation();const lb=document.getElementById("lightbox")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"lightbox",className:"lightbox"}));
   lb.innerHTML=`<p>照片載入中…</p>`;lb.hidden=false;lb.onclick=()=>lb.hidden=true;try{const u=await window.cloudPhotoGet(b.dataset.photo);lb.innerHTML=u?`<img src="${u}" alt="照片">`:"<p>找不到照片</p>"}catch(_){lb.innerHTML="<p>照片載入失敗</p>"}},true);
 sheet.addEventListener("click",e=>{const sv=e.target.closest("[data-save]");if(sv){saveNote(sv.closest("form"));return}const rb=e.target.closest("[data-r]");if(rb){if(!e.detail){const f=rb.closest("form");setRate(f,+rb.dataset.r)}return}
