@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>新竹吃吃探索地圖</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="吃吃地圖">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fefcf6">
 <link rel="preload" href="yuluoyan-d02a670b.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -131,6 +139,7 @@ h1{margin:0;white-space:nowrap;font-size:clamp(34px,min(5.2vw,9.5vw - 4px),76px)
 <nav class="bar">
   <div class="fphead"><h2>篩選</h2><div><button type="button" class="reset">全部清除</button><button type="button" class="done">完成，看地圖</button></div></div>
   <div class="in">
+    <div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="qIn" placeholder="搜尋店名、菜名、筆記…（例如：拉麵、豆花、訂位）" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" aria-label="清除搜尋" hidden>×</button></div>
     <div class="row">
       <div class="seg" role="group" aria-label="用餐時段">
         <button data-list="all" aria-pressed="true">全部時段</button>
@@ -140,7 +149,7 @@ h1{margin:0;white-space:nowrap;font-size:clamp(34px,min(5.2vw,9.5vw - 4px),76px)
         <button data-list="晚餐" aria-pressed="false">晚餐</button>
         <button data-list="宵夜" aria-pressed="false">宵夜</button>
       </div>
-      <button class="tog" id="openBtn" aria-pressed="false">現在營業中</button><button class="tog" id="freshBtn" aria-pressed="false">還沒吃過</button><button class="tog" id="nearSort" aria-pressed="false">由近到遠</button><a class="tog pick" href="https://chabby258.github.io/food-picker/" target="_blank" rel="noopener">抽籤：今天吃什麼？</a>
+      <button class="tog" id="openBtn" aria-pressed="false">現在營業中</button><button class="tog" id="freshBtn" aria-pressed="false">還沒吃過</button><button class="tog" id="nearSort" aria-pressed="false">由近到遠</button><button class="tog" id="ateBtn" aria-pressed="false">只看吃過的</button><button type="button" class="tog pick" id="drawBtn">🎲 抽籤：今天吃什麼？</button>
       <div class="from" role="group" aria-label="從哪裡找附近"><span>附近：</span><button data-from="gps" aria-pressed="false">我現在的位置</button><button data-from="home" aria-pressed="false">家</button><button data-from="w1" aria-pressed="false">張忠謀大樓</button><button data-from="w2" aria-pressed="false">縣政府</button></div>
       <span class="seg" role="group" aria-label="價位" id="priceSeg"><button data-price="all" aria-pressed="true">不限價位</button><button data-price="200 以內" aria-pressed="false">$200 以內</button><button data-price="200–400" aria-pressed="false">$200–400</button><button data-price="400 以上" aria-pressed="false">$400 以上</button></span>
       <span class="count" id="count"></span>
@@ -244,11 +253,67 @@ body[data-v=notes] .npage{display:block}
 .cell.yes{border-color:var(--plum)}
 .cell.yes::after{content:attr(data-n);position:absolute;right:-6px;top:-7px;min-width:22px;height:22px;line-height:20px;font-size:15px;background:var(--plum);color:var(--btx);border:2px solid var(--paper);-webkit-text-stroke:0}
 .cell:hover{border-color:var(--plum)}
+.phl{display:block;margin-top:6px}
+.phl input{display:block;margin-top:4px;font-size:16px;max-width:100%}
+.phprev{display:block;max-width:160px;max-height:160px;margin-top:6px;border:2px solid var(--line);object-fit:cover}
+.nphoto{display:block;border:2px solid var(--line);background:var(--bg);padding:2px;margin:6px 0 2px;cursor:zoom-in;font-size:16px;min-height:40px}
+.nphoto img{display:block;width:140px;height:140px;object-fit:cover}
+.lightbox{position:fixed;inset:0;z-index:4000;background:rgba(20,14,12,.85);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}
+.lightbox[hidden]{display:none}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border:3px solid #fff}
+.lightbox p{color:#fff;font-size:18px}
+.cell img.ph{display:block;width:64px;height:64px;object-fit:cover;margin:0 auto;border:1.5px solid var(--line)}
+.nprow img.ph{width:72px;height:72px;object-fit:cover;border:1.5px solid var(--line)}
+@media(max-width:700px){.cell img.ph{width:52px;height:52px}}
+.foot{background:var(--paper);border:2.5px solid var(--sage);padding:10px 12px 14px}
+.fhead{display:flex;align-items:center;justify-content:center;gap:16px}
+.fhead b{font-weight:400;font-size:22px;min-width:8em;text-align:center}
+.fhead button{border:2px solid var(--plum);background:var(--bg);width:40px;height:40px;font-size:24px;line-height:1}
+.fsum{text-align:center;color:var(--brown);margin:4px 0 8px;font-size:17px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal .wd{text-align:center;font-size:15px;color:var(--brown)}
+.cal .d{position:relative;aspect-ratio:1/1.08;border:1.5px solid var(--line);background:var(--bg);font-size:14px;padding:2px 3px;overflow:hidden}
+.cal .d.e{border-color:transparent;background:transparent}
+.cal .d.today{border-color:var(--plum);border-width:2.5px}
+.cal .d.has{background:var(--soft2);cursor:pointer}
+.cal .d .n{position:relative;z-index:1}
+.cal .d .hand,.cal .d img.ph{position:absolute;left:50%;top:56%;width:78%;height:78%;transform:translate(-50%,-50%);object-fit:cover}
+.cal .d .more{position:absolute;right:2px;bottom:1px;font-size:12px;background:var(--plum);color:var(--btx);padding:0 4px;-webkit-text-stroke:0;z-index:2}
+.fmap{display:block;margin:12px auto 0;border:2.5px solid var(--plum);background:var(--bg);padding:6px 16px;min-height:44px;font-size:18px}
 .npsync{margin-top:30px;background:var(--soft);border:2px dashed var(--sage);padding:12px 14px}
 .npsync h3{margin:0;font-weight:400;font-size:19px}
 body.cloud:not(.owner) .nt .del{display:none}
 .loginhint{font-size:16px;color:var(--brown);margin:10px 0 0}
 .npsync .ver{font-size:14px;color:var(--brown);margin-left:6px}
+/* 搜尋框 */
+.srch{display:flex;align-items:center;gap:8px;background:var(--paper);border:2.5px solid var(--plum);padding:0 6px 0 12px;margin:0 0 10px;max-width:640px}
+.srch svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--plum);stroke-width:2.2;stroke-linecap:round}
+.srch input{flex:1;min-width:0;border:0!important;background:transparent!important;font:inherit;font-size:19px;padding:9px 0;outline:none;color:var(--ink)}
+.srch input::-webkit-search-cancel-button{display:none}
+.qx{border:0;background:none;font-size:24px;line-height:1;color:var(--brown);padding:4px 8px;min-height:40px}
+.mapq .srch{flex-basis:100%;margin:0;max-width:420px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.mapq .srch input{font-size:17px;padding:6px 0}
+/* 抽籤 */
+.drawbg{position:fixed;inset:0;z-index:2600;background:rgba(40,30,25,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.drawbg[hidden]{display:none}
+.drawbox{background:var(--bg);border:3px solid var(--plum);width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:16px 18px 18px;text-align:center;position:relative}
+.drawbox h2{margin:0 0 4px;font-weight:400;font-size:25px}
+.drawbox .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:17px;color:var(--brown);margin:6px 0 4px}
+.drawbox .opts label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.drawbox .opts input{width:18px;height:18px;accent-color:var(--plum)}
+.drawbox .pool{font-size:16px;color:var(--brown);margin:2px 0 10px}
+.dstage{min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dstage .hand{width:150px;height:150px}
+.dstage h3{margin:0;font-weight:400;font-size:24px}
+.dstage .dk{font-size:17px;color:var(--brown)}
+.dstage.spin .hand{animation:dwob .14s linear infinite}
+@keyframes dwob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) scale(1.04)}}
+.dstage.done .hand{animation:dpop .5s ease-out}
+@keyframes dpop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.dacts button{border:2.5px solid var(--plum);background:var(--paper);padding:6px 14px;min-height:44px;font-size:18px}
+.dacts .go1{background:var(--plum);color:var(--btx);-webkit-text-stroke-color:var(--btx)}
+.drawbox .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:26px;padding:4px 10px}
 /* 地圖上「是這家！」的動態 */
 .pst{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:6px;white-space:nowrap;font-size:16px;padding:3px 10px;color:#fff;-webkit-text-stroke:0!important;box-shadow:0 2px 0 rgba(0,0,0,.18);z-index:3;animation:pstin .3s ease-out}
 .pst::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:inherit}
@@ -364,11 +429,18 @@ body:not([data-v=map]) .gomap{display:inline-block}
     <div class="ns"><small>平均幾顆星</small><b id="nsAvg">–</b><span id="nsAvgS"></span></div>
     <div class="ns"><small>最常去</small><b id="nsFav" class="fav">–</b><span id="nsFavN"></span></div>
   </div>
+  <h3 class="nph">吃吃足跡 <small>每天吃了什麼</small></h3>
+  <div class="foot">
+    <div class="fhead"><button type="button" data-cm="-1" aria-label="上個月">‹</button><b id="fMonth"></b><button type="button" data-cm="1" aria-label="下個月">›</button></div>
+    <p class="fsum" id="fSum"></p>
+    <div class="cal" id="fCal"></div>
+    <button type="button" class="fmap" id="fMap">在地圖上看我們吃過的店 →</button>
+  </div>
   <h3 class="nph">存摺格子 <small>點一格看介紹、記心得</small></h3>
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 09:51</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 10:10</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -417,7 +489,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-095111";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-101003";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -778,7 +850,7 @@ function mealsOf(id){
 function nowMeal(){const m=new Date().getHours()*60+new Date().getMinutes();const t=m<300?m+1440:m;const f=MEALS.find(([,a,b])=>t>=a&&t<b);return f?f[0]:null}
 /* ---------- 狀態與工具 ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const st={list:"all",cats:new Set(),open:false,me:null,fresh:false,near:false,price:"all"};
+const st={list:"all",cats:new Set(),open:false,me:null,fresh:false,near:false,price:"all",q:"",ate:false};
 /* 價位（2026/12/9 Google 地圖，每人大約花費） */
 const PRICE={"6": "$400–600", "5": "$400–600", "4": "$200–400", "3": "$200 以內", "2": "$200–400", "1": "$200–400", "49": "$200–400", "50": "$400–600", "51": "$200–400", "0": "$400–600", "52": "$200 以內", "53": "$200 以內", "54": "$200 以內", "55": "$200 以內", "8": "$200–400", "9": "$400–600", "10": "$1,200–1,800", "11": "$200–400", "12": "$200–400", "13": "$400–600", "14": "$400–600", "15": "$200 以內", "16": "$400–600", "17": "$200 以內", "18": "$200–400", "19": "$200–400", "20": "$400–600", "21": "$600–800", "22": "$200–400", "23": "$400–1,000", "24": "$400–600", "25": "$400–1,200", "26": "$400–1,000", "28": "$600–1,200", "29": "$600–1,200", "30": "$400–600", "31": "$1,000–2,000", "32": "$600–1,000", "33": "$600–800", "34": "$600–1,000", "35": "$400–600", "36": "$600–1,600", "37": "$200 以內", "38": "$200 以內", "39": "$200–400", "40": "$200 以內", "41": "$200–1,000", "42": "$200 以內", "43": "$200 以內", "44": "$200 以內", "45": "$400 以內", "46": "$200 以內", "47": "$200 以內", "48": "$200–400", "56": "$400–600", "57": "$200–400", "58": "$200–400", "59": "$200–400", "61": "$200–400", "62": "$200–400", "63": "$200–400", "60": "$200 以內"};
 const tierOf=id=>{const p=PRICE[id];if(!p)return null;if(/以內/.test(p))return"200 以內";const lo=+(p.match(/\d+/)||[0])[0];return lo<200?"200 以內":lo<400?"200–400":"400 以上"};
@@ -917,6 +989,8 @@ function visible(){
   let v=SHOPS.filter(s=>(st.list==="all"||(mealsOf(s.id)||[]).includes(st.list))&&(!st.cats.size||st.cats.has(s.g)));
   if(st.open)v=v.filter(s=>status(s).k==="o");
   if(st.fresh)v=v.filter(s=>!(NOTES[s.id]||[]).length);
+  if(st.ate)v=v.filter(s=>(NOTES[s.id]||[]).length);
+  if(st.q.trim()){const terms=st.q.trim().toLowerCase().split(/\s+/);v=v.filter(s=>{const hay=(s.name+" "+s.kw+" "+s.memo+" "+s.g+" "+s.addr+" "+s.note+" "+(CATS.find(c=>c[0]===s.cat)||["",""])[1]+" "+(PRICE[s.id]||"")).toLowerCase();return terms.every(t=>hay.includes(t))})}
   if(st.price!=="all")v=v.filter(s=>tierOf(s.id)===st.price);
   const org=originNow();v.forEach(s=>s.dd=dist(org.p,s));
   if(st.me){v.forEach(s=>s.d=s.dd);v=v.filter(s=>s.d<=3).sort((a,b)=>a.d-b.d)}else if(st.near)v.sort((a,b)=>a.dd-b.dd);
@@ -960,12 +1034,13 @@ function showSheet(id){
   ${week?`<ul class="week">${week}</ul>`:""}
   <div class="addr">${esc(s.addr)} <button type="button" class="gomap" data-gomap="${s.id}">在地圖上看 →</button></div>
   ${window.pubNotesHTML?window.pubNotesHTML(s.id):""}<section class="notes"><h4>${window.cloudOn?OWNER+"的心得":"我的心得"}${noteSummary(s.id)?`<small>${noteSummary(s.id)}</small>`:""}</h4>
-    ${notesOf(s.id).map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}<button type="button" class="del" data-del="${esc(n.k)}">刪除</button></div>${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")||`<p class="empty2">還沒寫過心得，吃完回來記一下吧！</p>`}
+    ${notesOf(s.id).map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}<button type="button" class="del" data-del="${esc(n.k)}">刪除</button></div>${n.p?`<button type="button" class="nphoto" data-photo="${esc(n.k)}">${window.photoThumb&&photoThumb(n.k)?`<img src="${photoThumb(n.k)}" alt="照片">`:"📷 照片"}</button>`:""}${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")||`<p class="empty2">還沒寫過心得，吃完回來記一下吧！</p>`}
     ${window.cloudIsOwner||!window.cloudOn?`<form class="nf" data-nf="${s.id}">
       <div class="nrow"><label>日期<input type="date" name="d" value="${todayStr()}" required></label>
       <span class="rate" role="group" aria-label="評分（滑過星星選分數，可以半顆）">${[1,2,3,4,5].map(k=>`<button type="button" data-r="${k}" aria-label="${k} 顆星">★</button>`).join("")}<span class="rv">用手指滑過星星</span></span></div>
       <label>點了什麼<input type="text" name="o" placeholder="例如：紅燒牛肉麵、燙青菜"></label>
       <label>心得<textarea name="t" rows="3" placeholder="好吃嗎？下次想點什麼？要排隊嗎？"></textarea></label>
+      <label class="phl">照片（可以不放）<input type="file" name="ph" accept="image/*"></label><img class="phprev" alt="" hidden>
       <input type="hidden" name="r" value="0"><button type="button" class="savebtn" data-save="${s.id}">記下來</button><span class="savemsg" role="status"></span>
     </form>`:`<p class="loginhint">只有我們兩個可以記心得喔（登入在「吃吃存摺」那頁最下面）</p>`}
   </section>
@@ -973,9 +1048,17 @@ function showSheet(id){
   sheet.hidden=false;document.body.classList.add("sheet-open");
 }
 function closeSheet(){sheet.hidden=true;sheetId=null;document.body.classList.remove("sheet-open");document.querySelectorAll(".hot").forEach(e=>e.classList.remove("hot"))}
-function saveNote(f){const id=+f.dataset.nf,g=nm=>f.querySelector(`[name="${nm}"]`).value;
+/* 照片縮小成 JPEG（大圖 900px、小圖 220px），存到雲端 */
+function shrink(file,max,q){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};im.onerror=no;im.src=u})}
+async function saveNote(f){const id=+f.dataset.nf,g=nm=>f.querySelector(`[name="${nm}"]`).value,file=f.querySelector('[name="ph"]')?.files?.[0],msg=f.querySelector(".savemsg");
   const n={k:Date.now().toString(36),d:g("d")||todayStr(),r:+g("r")||0,o:g("o").trim(),t:g("t").trim()};
-  if(!n.o&&!n.t&&!n.r){f.querySelector(".savemsg").textContent="先寫點什麼或給個星星喔";return}
+  if(!n.o&&!n.t&&!n.r&&!file){msg.textContent="先寫點什麼或給個星星喔";return}
+  if(file){
+    if(!window.cloudPhoto){msg.textContent="要登入才能放照片喔";return}
+    msg.textContent="照片上傳中…";
+    try{const full=await shrink(file,900,.72),thumb=await shrink(file,220,.7);await window.cloudPhoto(n.k,full,thumb);n.p=1}
+    catch(e){msg.textContent="照片上傳失敗，再試一次";return}
+  }
   (NOTES[id]=NOTES[id]||[]).push(n);saveN();render();showSheet(id);
   const nn=sheet.querySelector(".notes");if(nn){nn.scrollIntoView({block:"start"});const m=nn.querySelector(".savemsg");if(m)m.textContent="已記下！"}}
 sheet.addEventListener("submit",e=>{e.preventDefault()});
@@ -990,8 +1073,11 @@ sheet.addEventListener("pointermove",e=>{const rt=e.target.closest(".rate");
   if(rt&&e.pointerType==="mouse")showRate(rt.closest("form"),rateAt(rt,e.clientX))});
 const endDrag=()=>{rateDrag=null};sheet.addEventListener("pointerup",endDrag);sheet.addEventListener("pointercancel",endDrag);
 sheet.addEventListener("pointerout",e=>{const rt=e.target.closest(".rate");if(rt&&!rateDrag&&!rt.contains(e.relatedTarget)){const f=rt.closest("form");showRate(f,+f.r.value||0)}});
+sheet.addEventListener("change",e=>{if(e.target.name!=="ph")return;const f=e.target.files[0],pv=e.target.closest("form").querySelector(".phprev");if(f){pv.src=URL.createObjectURL(f);pv.hidden=false}else pv.hidden=true});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-photo]");if(!b)return;e.stopPropagation();const lb=document.getElementById("lightbox")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"lightbox",className:"lightbox"}));
+  lb.innerHTML=`<p>照片載入中…</p>`;lb.hidden=false;lb.onclick=()=>lb.hidden=true;try{const u=await window.cloudPhotoGet(b.dataset.photo);lb.innerHTML=u?`<img src="${u}" alt="照片">`:"<p>找不到照片</p>"}catch(_){lb.innerHTML="<p>照片載入失敗</p>"}},true);
 sheet.addEventListener("click",e=>{const sv=e.target.closest("[data-save]");if(sv){saveNote(sv.closest("form"));return}const rb=e.target.closest("[data-r]");if(rb){if(!e.detail){const f=rb.closest("form");setRate(f,+rb.dataset.r)}return}
-  const del=e.target.closest("[data-del]");if(del){if(del.dataset.sure){NOTES[sheetId]=(NOTES[sheetId]||[]).filter(n=>n.k!==del.dataset.del);if(!NOTES[sheetId].length)delete NOTES[sheetId];saveN();render();showSheet(sheetId)}else{del.dataset.sure="1";del.textContent="確定刪除？"}return}
+  const del=e.target.closest("[data-del]");if(del){if(del.dataset.sure){const gone=(NOTES[sheetId]||[]).find(n=>n.k===del.dataset.del);if(gone&&gone.p&&window.cloudPhotoDel)window.cloudPhotoDel(gone.k);NOTES[sheetId]=(NOTES[sheetId]||[]).filter(n=>n.k!==del.dataset.del);if(!NOTES[sheetId].length)delete NOTES[sheetId];saveN();render();showSheet(sheetId)}else{del.dataset.sure="1";del.textContent="確定刪除？"}return}
   if(e.target.closest("[data-close]"))closeSheet();const ed=e.target.closest("[data-edit]");if(ed)openEdit(+ed.dataset.edit)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden&&!dlg.open)closeSheet()});
 const topBtn=document.getElementById("topBtn");
@@ -1004,7 +1090,14 @@ document.querySelectorAll("[data-list]").forEach(b=>b.addEventListener("click",(
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.cat;st.cats.has(k)?st.cats.delete(k):st.cats.add(k);b.setAttribute("aria-pressed",st.cats.has(k));render()});
 document.querySelectorAll("[data-price]").forEach(b=>b.addEventListener("click",()=>{st.price=b.dataset.price;document.querySelectorAll("[data-price]").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
 const nearSort=document.getElementById("nearSort");nearSort.addEventListener("click",()=>{st.near=!st.near;nearSort.setAttribute("aria-pressed",st.near);render()});
-const freshBtn=document.getElementById("freshBtn");freshBtn.addEventListener("click",()=>{st.fresh=!st.fresh;freshBtn.setAttribute("aria-pressed",st.fresh);render()});
+const freshBtn=document.getElementById("freshBtn"),ateBtn=document.getElementById("ateBtn");
+freshBtn.addEventListener("click",()=>{st.fresh=!st.fresh;if(st.fresh){st.ate=false;ateBtn.setAttribute("aria-pressed",false)}freshBtn.setAttribute("aria-pressed",st.fresh);render()});
+ateBtn.addEventListener("click",()=>{st.ate=!st.ate;if(st.ate){st.fresh=false;freshBtn.setAttribute("aria-pressed",false)}ateBtn.setAttribute("aria-pressed",st.ate);render()});
+/* 搜尋：店家頁和地圖頁的搜尋框是同一個條件 */
+function setQ(v,from){st.q=v;document.querySelectorAll(".qin").forEach(i=>{if(i!==from)i.value=v});document.querySelectorAll(".qx").forEach(b=>b.hidden=!v);render()}
+document.getElementById("qIn").classList.add("qin");
+document.addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("qin"))setQ(e.target.value,e.target)});
+document.addEventListener("click",e=>{if(e.target.closest(".qx"))setQ("",null)});
 const bk=document.getElementById("bk"),bkText=document.getElementById("bkText"),bkMsg=document.getElementById("bkMsg");
 document.getElementById("bkOpen").addEventListener("click",()=>{bkText.value=JSON.stringify({notes:NOTES,hours:MINE});bkMsg.textContent="";bk.showModal()});
 document.getElementById("bkCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(bkText.value);bkMsg.textContent="已複製，貼到記事本或傳給自己存起來。"}catch(_){bkText.select();bkMsg.textContent="這裡不能自動複製，請手動全選複製。"}});
@@ -1048,7 +1141,7 @@ const all=L.featureGroup(SHOPS.map(s=>markers[s.id]));
 const zc=()=>{const z=map.getZoom(),el=document.getElementById("map");el.classList.toggle("lo",z<14);el.style.setProperty("--zs",Math.min(2.6,Math.max(.95,2**((z-14)*.55))).toFixed(2));el.style.setProperty("--ps",Math.min(1.9,Math.max(.72,2**((z-14.6)*.5))).toFixed(2))};map.on("zoomend",zc);
 window.HD={dish,SHOPS,ROADS};
 render();map.fitBounds(L.latLngBounds(SHOPS.filter(s=>s.lat>24.77).map(s=>[s.lat,s.lng])),{padding:[20,20]});zc();
-window.FOOD={map,focus,closeSheet,status,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
+window.FOOD={map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
 }
 </script>
 
@@ -1114,16 +1207,38 @@ window.FOOD={map,focus,closeSheet,status,SHOPS,dish,stars,art,ARTKEYS:Object.key
     $("nsFav").textContent=fav?F.SHOPS[fav[0]].name:"–";$("nsFavN").textContent=fav?`去了 ${fav[1]} 次`:"";
     // 收集冊：吃過的排前面
     const order=F.SHOPS.map(s=>s.id).sort((a,b)=>(cnt[b]?1:0)-(cnt[a]?1:0));
-    $("npGrid").innerHTML=order.map(id=>{const s=F.SHOPS[id],n=cnt[id]||0;return `<button type="button" class="cell ${n?"yes":"no"}" data-shop="${id}" ${n?`data-n="${n}"`:""} title="${esc(s.name)}">${F.dish(id,64)}<span>${esc(s.name)}</span></button>`}).join("");
+    $("npGrid").innerHTML=order.map(id=>{const s=F.SHOPS[id],n=cnt[id]||0;return `<button type="button" class="cell ${n?"yes":"no"}" data-shop="${id}" ${n?`data-n="${n}"`:""} title="${esc(s.name)}">${(()=>{const ph=(SRC[id]||[]).slice().reverse().find(x=>x.p&&window.photoThumb&&photoThumb(x.k));return ph?`<img class="ph" src="${photoThumb(ph.k)}" alt="">`:F.dish(id,64)})()}<span>${esc(s.name)}</span></button>`}).join("");
+    drawFoot(all);
     if(!all.length){$("npList").innerHTML=`<div class="npempty">還沒有紀錄喔！吃完一間，點那間店的介紹卡，往下滑就能記心得、打星星。</div>`;return}
     let html="",last="";
     for(const n of all){
       const m=n.d.slice(0,7);if(m!==last){html+=`<h4 class="npday">${m.replace("-"," 年 ")} 月</h4>`;last=m}
       const s=F.SHOPS[n.id];if(!s)continue;
-      html+=`<div class="nprow" data-shop="${n.id}" tabindex="0" role="button">${F.dish(n.id,72)}<div><h3>${esc(s.name)}</h3><div class="when">${esc(n.d)}${n.r?"・"+F.stars(n.r):""}</div>${n.o?`<p>點了：${esc(n.o)}</p>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</div></div>`;
+      html+=`<div class="nprow" data-shop="${n.id}" tabindex="0" role="button">${n.p&&window.photoThumb&&photoThumb(n.k)?`<img class="ph" src="${photoThumb(n.k)}" alt="">`:F.dish(n.id,72)}<div><h3>${esc(s.name)}</h3><div class="when">${esc(n.d)}${n.r?"・"+F.stars(n.r):""}</div>${n.o?`<p>點了：${esc(n.o)}</p>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</div></div>`;
     }
     $("npList").innerHTML=html;
   }
+  let calM=null,lastAll=[];
+  function drawFoot(all){
+    lastAll=all;const $=i=>document.getElementById(i);
+    const now=new Date();if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);
+    const y=calM.getFullYear(),m=calM.getMonth(),key=`${y}-${String(m+1).padStart(2,"0")}`;
+    $("fMonth").textContent=`${y} 年 ${m+1} 月`;
+    const inM=all.filter(n=>n.d.startsWith(key)),byDay={};inM.forEach(n=>(byDay[+n.d.slice(8,10)]=byDay[+n.d.slice(8,10)]||[]).push(n));
+    const before=new Set(all.filter(n=>n.d<key).map(n=>n.id)),newShops=new Set(inM.map(n=>n.id).filter(id=>!before.has(id)));
+    const gc={};inM.forEach(n=>{const g=F.SHOPS[n.id]&&F.SHOPS[n.id].g;if(g)gc[g]=(gc[g]||0)+1});const top=Object.entries(gc).sort((a,b)=>b[1]-a[1])[0];
+    $("fSum").textContent=inM.length?`這個月吃了 ${inM.length} 次・${newShops.size} 間是第一次吃${top?"・最常吃「"+top[0]+"」":""}`:"這個月還沒有紀錄";
+    const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+    let h="日一二三四五六".split("").map(w=>`<div class="wd">${w}</div>`).join("");
+    for(let i=0;i<first;i++)h+=`<div class="d e"></div>`;
+    for(let d=1;d<=days;d++){const ns=byDay[d]||[],isT=y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate();const n0=ns[0];
+      const pic=n0?(window.photoThumb&&window.photoThumb(n0.k)?`<img class="ph" src="${window.photoThumb(n0.k)}" alt="">`:F.dish(n0.id,60)):"";
+      h+=`<div class="d${ns.length?" has":""}${isT?" today":""}" ${n0?`data-shop="${n0.id}" title="${esc(ns.map(n=>F.SHOPS[n.id]?.name).join("、"))}"`:""}><span class="n">${d}</span>${pic}${ns.length>1?`<span class="more">+${ns.length-1}</span>`:""}</div>`}
+    $("fCal").innerHTML=h;
+  }
+  document.querySelector(".fhead").addEventListener("click",e=>{const b=e.target.closest("[data-cm]");if(!b)return;calM=new Date(calM.getFullYear(),calM.getMonth()+ +b.dataset.cm,1);drawFoot(lastAll)});
+  document.getElementById("fCal").addEventListener("click",e=>{const d=e.target.closest("[data-shop]");if(d)F.showSheet(+d.dataset.shop)});
+  document.getElementById("fMap").addEventListener("click",()=>{const ab=document.getElementById("ateBtn");if(ab.getAttribute("aria-pressed")!=="true")ab.click();go("map")});
   document.getElementById("npSw").addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(b){npSrc=b.dataset.src;npPicked=true;drawNotes()}});
   document.getElementById("npGrid").addEventListener("click",e=>{const r=e.target.closest("[data-shop]");if(r)F.showSheet(+r.dataset.shop)});
   document.getElementById("npList").addEventListener("click",e=>{const r=e.target.closest("[data-shop]");if(r)F.showSheet(+r.dataset.shop)});
@@ -1134,6 +1249,53 @@ window.FOOD={map,focus,closeSheet,status,SHOPS,dish,stars,art,ARTKEYS:Object.key
   const q=document.createElement("div");q.className="mapq";
   q.innerHTML=`<select aria-label="用餐時段">${[...document.querySelectorAll("[data-list]")].map(b=>`<option value="${b.dataset.list}">${b.textContent}</option>`).join("")}</select><button type="button" data-px="openBtn" aria-pressed="false">營業中</button><button type="button" data-px="freshBtn" aria-pressed="false">沒吃過</button><button type="button" class="fbtn">篩選<b></b></button><span class="mc"></span>`;
   document.getElementById("map").appendChild(q);L.DomEvent.disableClickPropagation(q);L.DomEvent.disableScrollPropagation(q);
+
+  /* 地圖頁也有搜尋框 */
+  q.insertAdjacentHTML("afterbegin",`<div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" class="qin" placeholder="搜尋店名、菜名…" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" aria-label="清除搜尋" hidden>×</button></div>`);
+  /* ---------- 抽籤：今天吃什麼？ ---------- */
+  document.body.insertAdjacentHTML("beforeend",`<div class="drawbg" id="drawBg" hidden><div class="drawbox" role="dialog" aria-modal="true" aria-label="今天吃什麼">
+    <button type="button" class="x" aria-label="關閉">×</button><h2>今天吃什麼？</h2>
+    <div class="opts"><label><input type="checkbox" id="dOpen" checked>現在有開</label><label><input type="checkbox" id="dMeal" checked>這個時段</label><label><input type="checkbox" id="dFresh" checked>還沒吃過</label><label><input type="checkbox" id="dFilt">照目前篩選</label></div>
+    <div class="pool" id="dPool"></div><div class="dstage" id="dStage"></div>
+    <div class="dacts" id="dActs"></div></div></div>`);
+  const dbg=document.getElementById("drawBg"),stage=document.getElementById("dStage"),dacts=document.getElementById("dActs");
+  const mealNow=()=>{const d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<360)m+=1440;const x=F.MEALS.find(([n,a,b])=>m>=a&&m<b);return x?x[0]:null};
+  function pool(){
+    const o=document.getElementById("dOpen").checked,me=document.getElementById("dMeal").checked,fr=document.getElementById("dFresh").checked,fi=document.getElementById("dFilt").checked;
+    const meal=mealNow();let v=fi?F.visible():F.SHOPS.slice();
+    if(o)v=v.filter(s=>F.status(s).k==="o");
+    if(me&&meal)v=v.filter(s=>(F.mealsOf(s.id)||[]).includes(meal));
+    if(fr)v=v.filter(s=>!(F.NOTES[s.id]||[]).length);
+    document.getElementById("dPool").textContent=v.length?`從 ${v.length} 家裡面抽${me&&meal?"（現在是"+meal+"時間）":""}`:"沒有符合的店，把上面的勾勾拿掉幾個試試";
+    return v;
+  }
+  let spinning=false;
+  function draw(){
+    if(spinning)return;const v=pool();if(!v.length){stage.innerHTML="";dacts.innerHTML="";return}
+    spinning=true;stage.className="dstage spin";dacts.innerHTML="";
+    const pick=v[Math.floor(Math.random()*v.length)];let t=0,delay=60;
+    const step=()=>{const s=t<14?v[Math.floor(Math.random()*v.length)]:pick;
+      stage.innerHTML=`${F.dish(s.id,150)}<h3>${esc(s.name)}</h3>`;
+      if(t<14){t++;delay*=1.13;setTimeout(step,delay)}else done(pick)};
+    step();
+  }
+  function done(s){
+    spinning=false;stage.className="dstage done";const x=F.status(s);
+    stage.innerHTML=`${F.dish(s.id,150)}<h3>就決定是你了！<br>${esc(s.name)}</h3><div class="dk">${esc(x.t)}${s.kw?"・"+esc(s.kw.split("、").slice(0,2).join("、")):""}</div>${s.memo?`<div class="dk">我的筆記：${esc(s.memo)}</div>`:""}`;
+    dacts.innerHTML=`<button type="button" class="go1" data-dgo="${s.id}">就吃這家！看地圖</button><button type="button" data-dinfo="${s.id}">看介紹</button><button type="button" data-dagain>再抽一次</button>`;
+  }
+  const openDraw=()=>{dbg.hidden=false;stage.innerHTML="";pool();draw()};
+  const closeDraw=()=>{dbg.hidden=true};
+  document.getElementById("drawBtn").addEventListener("click",openDraw);
+  dbg.addEventListener("click",e=>{
+    if(e.target===dbg||e.target.closest(".x"))return closeDraw();
+    if(e.target.closest("[data-dagain]"))return draw();
+    const g=e.target.closest("[data-dgo]");if(g){closeDraw();const b=document.createElement("button");b.dataset.gomap=g.dataset.dgo;b.hidden=true;document.body.appendChild(b);b.click();b.remove();return}
+    const i=e.target.closest("[data-dinfo]");if(i){closeDraw();F.showSheet(+i.dataset.dinfo)}
+  });
+  dbg.addEventListener("change",e=>{if(e.target.matches("input[type=checkbox]")){stage.innerHTML="";dacts.innerHTML=`<button type="button" class="go1" data-dagain>抽！</button>`;pool()}});
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&!dbg.hidden)closeDraw()});
+  q.insertAdjacentHTML("beforeend",`<button type="button" class="drawq">🎲 抽籤</button>`);q.querySelector(".drawq").addEventListener("click",openDraw);
   const sel=q.querySelector("select");
   sel.addEventListener("change",()=>document.querySelector(`[data-list="${sel.value}"]`).click());
   q.querySelectorAll("[data-px]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.px).click()));
@@ -1226,7 +1388,15 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
     const app=await import(G+"firebase-app.js"),a=await import(G+"firebase-auth.js"),d=await import(G+"firebase-database.js");
     fb=d;const inst=app.initializeApp(FB_CONFIG),auth=a.getAuth(inst);root=d.ref(d.getDatabase(inst),"hsinchu");
     // 大家都會讀張恩的心得（不用登入）
-    d.onValue(root,s=>onCloud(s.val()),()=>{});
+    const cur={notes:null,hours:null};
+    d.onValue(d.child(root,"notes"),s=>{cur.notes=s.val();onCloud(cur)},()=>{});
+    d.onValue(d.child(root,"hours"),s=>{cur.hours=s.val();onCloud(cur)},()=>{});
+    // 照片：小圖大家都會載（存摺格子用），大圖點了才載
+    let TH={};window.photoThumb=k=>TH[k];
+    d.onValue(d.child(root,"thumbs"),s=>{TH=s.val()||{};refresh()},()=>{});
+    window.cloudPhotoGet=async k=>(await d.get(d.child(root,"photos/"+k))).val();
+    window.cloudPhoto=async(k,full,thumb)=>{if(!owner)throw new Error("not owner");await d.update(root,{["photos/"+k]:full,["thumbs/"+k]:thumb})};
+    window.cloudPhotoDel=k=>{if(owner)d.update(root,{["photos/"+k]:null,["thumbs/"+k]:null}).catch(()=>{})};
     await a.getRedirectResult(auth).catch(()=>{});
     a.onAuthStateChanged(auth,async u=>{
       user=u;owner=false;window.cloudIsOwner=false;document.body.classList.remove("owner");
@@ -1237,7 +1407,7 @@ const FB_CONFIG={"apiKey":"AIzaSyDnzEKW5tmHQLjij5fqZZ6UChuMhNykjUg","authDomain"
       }catch(e){msg.textContent="這個帳號只能看，不能寫。你記的心得會存在這台裝置。";refresh();return}
       try{
         // 把這台裝置原本的心得併進雲端
-        const cloud=(await d.get(root)).val()||{},cn=parse(cloud.notes),merged={notes:{},hours:{}};
+        const cloud={notes:(await d.get(d.child(root,"notes"))).val(),hours:(await d.get(d.child(root,"hours"))).val()},cn=parse(cloud.notes),merged={notes:{},hours:{}};
         let LOC={};try{LOC=JSON.parse(localStorage.getItem(NKEY)||"{}")}catch(_){}
         const ids=new Set([...Object.keys(cn),...Object.keys(LOC)]);
         for(const k of ids){const have=new Set((cn[k]||[]).map(n=>n.k));const all=[...(cn[k]||[]),...(LOC[k]||[]).filter(n=>!have.has(n.k))];if(all.length)merged.notes[k]=JSON.stringify(all)}
