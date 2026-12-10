@@ -449,7 +449,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 15:43</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 15:46</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -498,7 +498,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-154343";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-154645";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -817,6 +817,9 @@ const SHOPS=RAW.map((r,i)=>{const m=r[1].match(/^(.*?)[（(](.*)[）)]$/);return
 /* 我在 Google 清單寫的附註 */
 const MEMO={"9": "新莊義大利", "11": "濃湯", "12": "蝦餃韭菜餃全系列推", "13": "麵餃 牛頰寬麵", "14": "酪梨鴨、脆皮豬、炸魚塔可", "15": "大乾醡加蛋加餛飩", "16": "義式 很多人推", "17": "雞魯飯 鮮蝦餛飩", "23": "建議預約", "24": "日式建議預約", "25": "日式", "26": "建議訂位", "27": "義式", "28": "義式", "29": "義式好像要預約", "30": "義式 好像要預約", "31": "義式", "32": "烤鴨合菜", "33": "合菜 必比登", "34": "合菜", "35": "合菜", "40": "杏仁 芋泥 薏仁", "42": "苦瓜排骨酥", "47": "好吃的麵跟飯跟湯跟水餃跟無骨雞爪", "55": "羊肉炒麵推推", "57": "唐揚雞和炸牡蠣", "58": "茶泡飯專賣店", "59": "推薦有蝦蝦跟蛤蜊的系列，干貝海鮮燉飯", "60": "冰沙豆花", "61": "咖椰奶油烤吐司", "62": "蛋沙拉三明治 明太子厚蛋三明治", "63": "煎餅 乾麵好吃 下午兩點之後人比較不會那麼多", "64": "手工鹹甜粄客家料理!很酷!", "65": "鄭推薦 蛋糕好吃!", "66": "鄭推薦奶油蒜蝦好吃!!等比較久"};
 SHOPS.forEach(s=>{s.g=GRP[s.id]||G_OF[s.cat];s.kw=KW[s.id]||"";s.memo=MEMO[s.id]||""});
+/* 從清單拿掉的店：資料留著（編號不能變），但網站上不顯示 */
+const GONE=new Set([8]);
+const LIVE=SHOPS.filter(s=>!GONE.has(s.id));
 
 /* ---------- 我的地點 ---------- */
 const PLACES=[
@@ -902,7 +905,7 @@ hand(`<path d="M20 3l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#E3D26F"
 hand(`<path d="M23 36C6 24 2 14 8 7c5-5 12-3 15 3 3-6 10-8 15-3 6 7 2 17-15 29z" fill="#d97a6a" stroke="#4a3328" stroke-width="1.3"/>`,"0 0 46 40",46,40,"left:44%;top:82%")+
 hand(`<circle cx="8" cy="8" r="5" fill="#CA895F" stroke="#4a3328" stroke-width="1.2"/><circle cx="24" cy="14" r="3.5" fill="#E3D26F" stroke="#4a3328" stroke-width="1.2"/>`,"0 0 32 24",32,24,"left:40%;top:4%");}
 const chips=document.getElementById("chips");
-chips.innerHTML=GROUPS.map(([g,a])=>{const n=SHOPS.filter(x=>x.g===g).length;return n?`<button class="chip" data-cat="${g}" aria-pressed="false">${art(a,34)}${g}<span class="n">${n}</span></button>`:""}).join("");
+chips.innerHTML=GROUPS.map(([g,a])=>{const n=LIVE.filter(x=>x.g===g).length;return n?`<button class="chip" data-cat="${g}" aria-pressed="false">${art(a,34)}${g}<span class="n">${n}</span></button>`:""}).join("");
 
 /* ---------- 地圖 ---------- */
 const map=L.map("map",{zoomControl:true}).setView([24.808,120.99],13);map.zoomControl.setPosition("topright");
@@ -992,7 +995,7 @@ for(let k=0;k<90;k++)L.marker([24.745+rnd()*0.1,120.9+rnd()*0.15],{interactive:f
 /* 我的地點 */
 PLACES.forEach(p=>L.marker([p.lat,p.lng],{zIndexOffset:500,icon:L.divIcon({className:"",html:`<div class="place">${art(p.art,88)}<b>${esc(p.name)}</b></div>`,iconSize:[96,110],iconAnchor:[48,84]})}).addTo(map));
 const markers={};
-SHOPS.forEach(s=>{
+LIVE.forEach(s=>{
   const icon=L.divIcon({className:"",html:`<div class="pin" id="pin${s.id}"><span class="rt" id="rt${s.id}"></span>${dish(s.id,80)}<div class="lab"><svg class="mk" viewBox="0 0 16 22" width="15" height="21"><path d="M8 21C3 14 1 11 1 7.5a7 7 0 0 1 14 0C15 11 13 14 8 21z" fill="#1f1714"/><circle cx="8" cy="7.5" r="2.6" fill="#fff"/></svg><b>${esc(s.name)}</b></div></div>`,iconSize:[80,100],iconAnchor:[40,96]});
   markers[s.id]=L.marker([s.lat,s.lng],{icon,title:s.name}).on("click",()=>focus(s.id,true));
 });
@@ -1001,7 +1004,7 @@ let meMarker=null,meCircle=null;
 /* ---------- 畫面 ---------- */
 const listEl=document.getElementById("list");
 function visible(){
-  let v=SHOPS.filter(s=>(st.list==="all"||(mealsOf(s.id)||[]).includes(st.list))&&(!st.cats.size||st.cats.has(s.g)));
+  let v=LIVE.filter(s=>(st.list==="all"||(mealsOf(s.id)||[]).includes(st.list))&&(!st.cats.size||st.cats.has(s.g)));
   if(st.open)v=v.filter(s=>status(s).k==="o");
   if(st.fresh)v=v.filter(s=>!(NOTES[s.id]||[]).length);
   if(st.ate)v=v.filter(s=>(NOTES[s.id]||[]).length);
@@ -1013,8 +1016,8 @@ function visible(){
 }
 function render(){window.afterRender&&setTimeout(window.afterRender);
   const v=visible(),ids=new Set(v.map(s=>s.id));
-  SHOPS.forEach(s=>{const m=markers[s.id];if(ids.has(s.id))m.addTo(map);else m.remove()});
-  SHOPS.forEach(s=>{const r=document.getElementById("rt"+s.id);if(r){const t=badge(s.id);r.textContent=t;r.classList.toggle("on",!!t)}});
+  LIVE.forEach(s=>{const m=markers[s.id];if(ids.has(s.id))m.addTo(map);else m.remove()});
+  LIVE.forEach(s=>{const r=document.getElementById("rt"+s.id);if(r){const t=badge(s.id);r.textContent=t;r.classList.toggle("on",!!t)}});
   v.forEach(s=>{const p=document.getElementById("pin"+s.id);if(p)p.classList.toggle("closed",status(s).k==="c")});
   document.getElementById("count").textContent=`${v.length} 家`;
   listEl.innerHTML=v.length?v.map(s=>{const x=status(s);return`<article class="card" data-id="${s.id}" tabindex="0">
@@ -1154,11 +1157,11 @@ document.getElementById("dlgForm").addEventListener("submit",e=>e.preventDefault
 document.getElementById("dlgSave").addEventListener("click",e=>{const h=parseH(dlgText.value);if(Object.keys(h).length){HOURS[editing]=h;MINE[editing]=h}else{delete HOURS[editing];delete MINE[editing]}saveH();dlg.close();render();if(sheetId!==null)showSheet(sheetId)});
 
 setInterval(render,60000);
-const all=L.featureGroup(SHOPS.map(s=>markers[s.id]));
+const all=L.featureGroup(LIVE.map(s=>markers[s.id]));
 const zc=()=>{const z=map.getZoom(),el=document.getElementById("map");el.classList.toggle("lo",z<14);el.style.setProperty("--zs",Math.min(2.6,Math.max(.95,2**((z-14)*.55))).toFixed(2));el.style.setProperty("--ps",Math.min(1.9,Math.max(.72,2**((z-14.6)*.5))).toFixed(2))};map.on("zoomend",zc);
 window.HD={dish,SHOPS,ROADS};
-render();map.fitBounds(L.latLngBounds(SHOPS.filter(s=>s.lat>24.77).map(s=>[s.lat,s.lng])),{padding:[20,20]});zc();
-window.FOOD={map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
+render();map.fitBounds(L.latLngBounds(LIVE.filter(s=>s.lat>24.77).map(s=>[s.lat,s.lng])),{padding:[20,20]});zc();
+window.FOOD={LIVE,map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOPS,dish,stars,art,ARTKEYS:Object.keys(ART),DN:D.length,get NOTES(){return NOTES},MINE,HOURS,BASEH,KEY,NKEY,render,showSheet,get sheetId(){return sheetId},sheet};
 }
 </script>
 
@@ -1215,7 +1218,7 @@ window.FOOD={map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOPS,dis
     const all=[];for(const[id,arr]of Object.entries(SRC))for(const n of arr||[])all.push({id:+id,...n});
     all.sort((a,b)=>b.d.localeCompare(a.d)||b.k.localeCompare(a.k));
     const cnt={};all.forEach(n=>cnt[n.id]=(cnt[n.id]||0)+1);
-    const total=F.SHOPS.length,shops=Object.keys(cnt).length,rs=all.filter(n=>n.r);
+    const total=F.LIVE.length,shops=Object.keys(cnt).length,rs=all.filter(n=>n.r);
     const $=i=>document.getElementById(i);
     $("nsShops").textContent=shops;$("nsTotal").textContent=`/ ${total} 間`;$("nsBar").style.width=(shops/total*100)+"%";
     $("nsTimes").textContent=all.length;
@@ -1223,7 +1226,7 @@ window.FOOD={map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOPS,dis
     const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
     $("nsFav").textContent=fav?F.SHOPS[fav[0]].name:"–";$("nsFavN").textContent=fav?`去了 ${fav[1]} 次`:"";
     // 收集冊：吃過的排前面
-    const order=F.SHOPS.map(s=>s.id).sort((a,b)=>(cnt[b]?1:0)-(cnt[a]?1:0));
+    const order=F.LIVE.map(s=>s.id).sort((a,b)=>(cnt[b]?1:0)-(cnt[a]?1:0));
     $("npGrid").innerHTML=order.map(id=>{const s=F.SHOPS[id],n=cnt[id]||0;return `<button type="button" class="cell ${n?"yes":"no"}" data-shop="${id}" ${n?`data-n="${n}"`:""} title="${esc(s.name)}">${(()=>{const ph=(SRC[id]||[]).slice().reverse().find(x=>x.p&&window.photoThumb&&photoThumb(x.k));return ph?`<img class="ph" src="${photoThumb(ph.k)}" alt="">`:F.dish(id,64)})()}<span>${esc(s.name)}</span></button>`}).join("");
     drawFoot(all);
     if(!all.length){$("npList").innerHTML=`<div class="npempty">還沒有紀錄喔！吃完一間，點那間店的介紹卡，往下滑就能記心得、打星星。</div>`;return}
@@ -1279,7 +1282,7 @@ window.FOOD={map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOPS,dis
   const mealNow=()=>{const d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<360)m+=1440;const x=F.MEALS.find(([n,a,b])=>m>=a&&m<b);return x?x[0]:null};
   function pool(){
     const o=document.getElementById("dOpen").checked,me=document.getElementById("dMeal").checked,fr=document.getElementById("dFresh").checked,fi=document.getElementById("dFilt").checked;
-    const meal=mealNow();let v=fi?F.visible():F.SHOPS.slice();
+    const meal=mealNow();let v=fi?F.visible():F.LIVE.slice();
     if(o)v=v.filter(s=>F.status(s).k==="o");
     if(me&&meal)v=v.filter(s=>(F.mealsOf(s.id)||[]).includes(meal));
     if(fr)v=v.filter(s=>!(F.NOTES[s.id]||[]).length);
