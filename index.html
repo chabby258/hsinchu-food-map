@@ -39,6 +39,7 @@ button{cursor:pointer}
 .rmf,.rtf{stroke:var(--big)}.rme,.rte{stroke:var(--bige)}
 .rpf,.rsf,.ref,.rxf{stroke:var(--sm)}.rpe,.rse,.ree,.rxe{stroke:var(--sme)}
 .rwf{stroke:var(--wt)}.rwe{stroke:var(--wt)}.rrf,.rre{stroke:var(--rail)}
+.card.off{opacity:.5}
 .card:hover,.card.hot{background:var(--paper)!important;border-color:var(--teal)}
 .seg button:not([aria-pressed=true]):hover,.tog:not([aria-pressed=true]):not(.pick):hover{background:var(--soft2)}
 .tog.pick:hover,.savebtn:hover,.acts .go:hover{background:var(--teal)!important;border-color:var(--teal);color:#222!important;-webkit-text-stroke-color:#222}
@@ -449,7 +450,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 15:53</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 15:56</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -498,7 +499,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-155349";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-155607";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -845,6 +846,7 @@ const DAYS="日一二三四五六";
 const toMin=s=>{const[h,m]=s.split(":").map(Number);return h*60+(m||0)};
 const parseH=t=>{const o={};t.split(/\n/).forEach(l=>{const m=l.trim().match(/^(?:星期|週|周)?([日天一二三四五六])\s*[:：]?\s*(.+)$/);if(!m)return;const d=DAYS.indexOf(m[1]==="天"?"日":m[1]);if(/休/.test(m[2])){o[d]=[];return}o[d]=(m[2].match(/\d{1,2}:\d{2}\s*[-–~到]\s*\d{1,2}:\d{2}/g)||[]).map(x=>x.replace(/\s|到|–|~/g,"-").replace(/-+/g,"-"))});return o};
 const fmtH=h=>[1,2,3,4,5,6,0].map(d=>DAYS[d]+" "+(h&&h[d]?(h[d].length?h[d].join(", "):"休"):"")).join("\n");
+const offToday=s=>{const h=HOURS[s.id],t=h&&h[new Date().getDay()];return !!(t&&!t.length)};
 function status(s,now=new Date()){
   const h=HOURS[s.id];if(!h||!Object.keys(h).length)return{k:"u",t:"營業時間待補"};
   const d=now.getDay(),m=now.getHours()*60+now.getMinutes();
@@ -868,7 +870,7 @@ function mealsOf(id){
   if(sw){const r=out.filter(n=>n==="宵夜");
     let tea=false;for(const d of Object.keys(h))for(const rg of h[d]){let[x,y]=rg.split("-").map(toMin);if(y<=x)y+=1440;if(Math.min(y,1020)-Math.max(x,840)>=30)tea=true}
     return tea?["下午茶",...r]:r}
-  return out.filter(n=>n!=="下午茶");
+  return out.filter(n=>n!=="下午茶"||SHOPS[id].g==="小吃夜市");  // 肉圓、魚丸這種小吃下午也很適合
 }
 const SWEETS=new Set(["咖啡甜點","冰品豆花"]),TEA_IDS=new Set([46]);  /* 46 美乃斯食品行（麵包店） */
 function nowMeal(){const m=new Date().getHours()*60+new Date().getMinutes();const t=m<300?m+1440:m;const f=MEALS.find(([,a,b])=>t>=a&&t<b);return f?f[0]:null}
@@ -1018,6 +1020,7 @@ function visible(){
   if(st.price!=="all")v=v.filter(s=>tierOf(s.id)===st.price);
   const org=originNow();v.forEach(s=>s.dd=dist(org.p,s));
   if(st.me){v.forEach(s=>s.d=s.dd);v=v.filter(s=>s.d<=3).sort((a,b)=>a.d-b.d)}else if(st.near)v.sort((a,b)=>a.dd-b.dd);
+  v=[...v.filter(s=>!offToday(s)),...v.filter(offToday)];  // 今天公休的排到最後
   return v;
 }
 function render(){window.afterRender&&setTimeout(window.afterRender);
@@ -1026,7 +1029,7 @@ function render(){window.afterRender&&setTimeout(window.afterRender);
   LIVE.forEach(s=>{const r=document.getElementById("rt"+s.id);if(r){const t=badge(s.id);r.textContent=t;r.classList.toggle("on",!!t)}});
   v.forEach(s=>{const p=document.getElementById("pin"+s.id);if(p)p.classList.toggle("closed",status(s).k==="c")});
   document.getElementById("count").textContent=`${v.length} 家`;
-  listEl.innerHTML=v.length?v.map(s=>{const x=status(s);return`<article class="card" data-id="${s.id}" tabindex="0">
+  listEl.innerHTML=v.length?v.map(s=>{const x=status(s);return`<article class="card${offToday(s)?" off":""}" data-id="${s.id}" tabindex="0">
     <div class="dw">${dish(s.id,96)}${badge(s.id)?`<span class="rt on">${badge(s.id)}</span>`:""}</div>
     <div><h3>${esc(s.name)}</h3>
       <div class="meta"><span class="tag">${s.g}</span>${PRICE[s.id]?`<span class="tag">每人約 ${esc(PRICE[s.id])}</span>`:""}${/不定/.test(s.note)?`<span class="tag warn">不定休・出發前先確認</span>`:""}${/預約|訂位/.test(s.memo+s.note)&&!/沒有訂位|無訂位/.test(s.note)?`<span class="tag warn">記得先訂位</span>`:""}</div>
@@ -1113,6 +1116,8 @@ const topOn=()=>topBtn.classList.toggle("on",scrollY>(document.body.dataset.v===
 /* ---------- 事件 ---------- */
 {const nm=nowMeal();document.querySelectorAll("[data-list]").forEach(b=>b.classList.toggle("now",b.dataset.list===nm));}
 document.querySelectorAll("[data-list]").forEach(b=>b.addEventListener("click",()=>{st.list=b.dataset.list;document.querySelectorAll("[data-list]").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+/* 打開時自動選好現在的時段（凌晨 5 點那段沒有時段，就維持全部） */
+{const nm0=nowMeal();const b0=nm0&&document.querySelector(`[data-list="${nm0}"]`);if(b0)b0.click()}
 chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.cat;st.cats.has(k)?st.cats.delete(k):st.cats.add(k);b.setAttribute("aria-pressed",st.cats.has(k));render()});
 document.querySelectorAll("[data-price]").forEach(b=>b.addEventListener("click",()=>{st.price=b.dataset.price;document.querySelectorAll("[data-price]").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
 const nearSort=document.getElementById("nearSort");nearSort.addEventListener("click",()=>{st.near=!st.near;nearSort.setAttribute("aria-pressed",st.near);render()});
