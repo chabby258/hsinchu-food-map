@@ -122,6 +122,7 @@ h1{margin:0;white-space:nowrap;font-size:clamp(34px,min(5.2vw,9.5vw - 4px),76px)
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--plum)}
 .count{margin-left:auto;color:var(--plum);font-size:19px}
 </style>
+<div class="tabsph" aria-hidden="true"></div>
 <nav class="tabs" role="tablist" aria-label="切換頁面">
   <button type="button" role="tab" data-v="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地圖</button>
   <button type="button" role="tab" data-v="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9c2-4 14-4 16 0-1 9-15 9-16 0z"/><path d="M9 5l2 4M15 4l-2 5"/></svg>店家</button>
@@ -175,7 +176,10 @@ body.fl .loading p{margin:0;font-family:sans-serif;font-size:16px;color:var(--br
 body[data-v=map] main{grid-template-columns:minmax(0,1fr)!important}
 body[data-v=map] .bar{display:none}
 /* 地圖頁：整個版面都是地圖，沒有框 */
-body[data-v=map] .topbtn{display:none!important}
+body[data-v=map] .topbtn{left:14px;right:auto;bottom:34px}
+/* 地圖頁：分頁列滑到頂就固定住，不會不見 */
+.tabs.pin{position:fixed!important;left:0;right:0;top:0;width:100%;box-sizing:border-box;display:flex!important;flex-direction:row!important}
+.tabsph{display:none}.tabsph.on{display:block}
 body[data-v=map] main{padding:0!important;max-width:none!important;gap:0!important;margin:0!important}
 body[data-v=map] #map{border:0!important;height:calc(100vh - var(--tabsH,51px))!important;height:calc(100dvh - var(--tabsH,51px))!important;min-height:0!important;box-shadow:none!important}
 .tbrand{display:none}
@@ -364,7 +368,7 @@ body:not([data-v=map]) .gomap{display:inline-block}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 09:46</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 09:51</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -413,7 +417,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-094646";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-095111";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -992,7 +996,7 @@ sheet.addEventListener("click",e=>{const sv=e.target.closest("[data-save]");if(s
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden&&!dlg.open)closeSheet()});
 const topBtn=document.getElementById("topBtn");
 topBtn.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
-addEventListener("scroll",()=>topBtn.classList.toggle("on",scrollY>500),{passive:true});
+const topOn=()=>topBtn.classList.toggle("on",scrollY>(document.body.dataset.v==="map"?120:500));addEventListener("scroll",topOn,{passive:true});window.topOn=topOn;
 
 /* ---------- 事件 ---------- */
 {const nm=nowMeal();document.querySelectorAll("[data-list]").forEach(b=>b.classList.toggle("now",b.dataset.list===nm));}
@@ -1061,6 +1065,11 @@ window.FOOD={map,focus,closeSheet,status,SHOPS,dish,stars,art,ARTKEYS:Object.key
 (()=>{
   const F=window.FOOD,tabs=document.querySelector(".tabs"),VK="hsinchu-food-view";
   const setH=()=>document.documentElement.style.setProperty("--tabsH",tabs.offsetHeight+"px");setH();addEventListener("resize",setH);
+  // iPhone 上 sticky 有時會失效，滑過分頁列就改成固定在最上面
+  const ph=document.querySelector(".tabsph");
+  const pinTabs=()=>{const top=ph.classList.contains("on")?ph.getBoundingClientRect().top:tabs.getBoundingClientRect().top;const on=top<=1;
+    if(on!==tabs.classList.contains("pin")){ph.style.height=tabs.offsetHeight+"px";ph.classList.toggle("on",on);tabs.classList.toggle("pin",on)}};
+  addEventListener("scroll",pinTabs,{passive:true});addEventListener("resize",pinTabs);
   function go(v,push=true){
     if(!["map","list","notes"].includes(v))v="map";
     document.body.dataset.v=v;
@@ -1068,6 +1077,7 @@ window.FOOD={map,focus,closeSheet,status,SHOPS,dish,stars,art,ARTKEYS:Object.key
     try{localStorage.setItem(VK,v)}catch(_){}
     if(push&&location.hash!=="#tab-"+v){try{history.replaceState(null,"","#tab-"+v)}catch(_){}}
     if(v==="map")setTimeout(()=>F.map.invalidateSize(),30);
+    window.topOn&&window.topOn();
     if(v==="notes")drawNotes();
     const top=tabs.getBoundingClientRect().top+scrollY;if(scrollY>top)scrollTo({top});
   }
