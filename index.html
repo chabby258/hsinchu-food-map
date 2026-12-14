@@ -217,7 +217,7 @@ body[data-v=map].fopen .fphead{display:flex;justify-content:space-between;align-
 .fphead .done{background:var(--plum);color:var(--btx);-webkit-text-stroke-color:var(--btx)}
 .fpback{display:none;position:fixed;inset:0;z-index:1400;background:rgba(40,30,25,.28)}
 body[data-v=map].fopen .fpback{display:block}
-@media(max-width:700px){.mapq{left:8px;top:8px;right:8px;gap:6px}.mapq select,.mapq button{font-size:17px;padding:3px 8px;min-height:38px}.mapq select{padding-right:26px!important;background-position:right 8px center!important}.mapq .mc{display:none}body[data-v=map] .leaflet-control-zoom{display:none}body[data-v=map] .leaflet-top.leaflet-right{top:50px}}
+@media(max-width:700px){.mapq{left:8px;top:8px;right:8px;gap:6px}.mapq select,.mapq button{font-size:17px;padding:3px 8px;min-height:38px}.mapq select{padding-right:26px!important;background-position:right 8px center!important}.mapq .mc{display:none}body[data-v=map] .leaflet-control-zoom{display:none}body[data-v=map] .leaflet-top.leaflet-right{top:calc(var(--mqH,96px) + 6px)}}
 body[data-v=map] main>section{display:none}
 body[data-v=map] #map{position:relative!important;top:0!important}
 body[data-v=list] #map{display:none}
@@ -481,7 +481,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/10 17:15</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/14 08:53</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -530,7 +530,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261210-171514";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261214-085313";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1318,7 +1318,7 @@ window.FOOD={LIVE,map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOP
   /* 地圖頁：左上角小按鈕＋收起來的篩選面板 */
   const q=document.createElement("div");q.className="mapq";
   q.innerHTML=`<select aria-label="用餐時段">${[...document.querySelectorAll("[data-list]")].map(b=>`<option value="${b.dataset.list}">${b.dataset.list==="all"?"全部時段":b.textContent}</option>`).join("")}</select><button type="button" data-px="openBtn" aria-pressed="false">營業中</button><button type="button" data-px="freshBtn" aria-pressed="false">沒吃過</button><button type="button" class="fbtn">篩選<b></b></button><span class="mc"></span>`;
-  document.getElementById("map").appendChild(q);L.DomEvent.disableClickPropagation(q);L.DomEvent.disableScrollPropagation(q);
+  document.getElementById("map").appendChild(q);{const mp=document.getElementById("map");const f=()=>mp.style.setProperty("--mqH",q.offsetHeight+8+"px");if(window.ResizeObserver)new ResizeObserver(f).observe(q);addEventListener("resize",f);setTimeout(f,300)}L.DomEvent.disableClickPropagation(q);L.DomEvent.disableScrollPropagation(q);
 
   /* 地圖頁也有搜尋框 */
   q.insertAdjacentHTML("afterbegin",`<div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" class="qin" placeholder="搜尋店名、菜名…" autocomplete="off" enterkeyhint="search"><button type="button" class="qx" aria-label="清除搜尋" hidden>×</button></div>`);
