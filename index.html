@@ -481,7 +481,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:28</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:32</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -532,6 +532,25 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 @media(min-width:701px){.more .chips{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .more .chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--btx)}.more .chip[aria-pressed=true] .n{color:var(--btx)}
 body[data-v=map].fopen #drawBtn{display:none!important}
+
+/* 電腦版：篩選列兩排（搜尋＋抽籤／時段＋四顆按鈕） */
+@media(min-width:861px){
+  body:not(.fopen) .bar .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 10px;align-items:stretch}
+  body:not(.fopen) .bar .srow{grid-column:1/-1;max-width:none}
+  body:not(.fopen) .bar .seg.meal{grid-column:1;max-width:none;margin:0}
+  body:not(.fopen) .bar .qrow{grid-column:2;max-width:none}
+  body:not(.fopen) .bar .more{grid-column:1/-1;max-width:none}
+  body:not(.fopen) .bar .more .chips{grid-template-columns:repeat(6,minmax(0,1fr))}
+  body:not(.fopen) .bar .count{grid-column:1/-1}
+  body:not(.fopen) .bar .fphead{display:none}
+}
+@media(min-width:861px) and (max-width:1150px){
+  body:not(.fopen) .bar .seg.meal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  body:not(.fopen) .bar .seg.meal button{padding:6px 0;white-space:nowrap}
+  .seg button.now::after{content:""}
+  .seg button.now{text-decoration:underline 2px;text-underline-offset:5px}
+  .seg button.now[aria-pressed=true]{text-decoration-color:var(--btx)}
+}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-label="店家介紹" hidden></div>
 <button class="topbtn" id="topBtn" type="button" aria-label="回到最上面">TOP</button>
@@ -555,7 +574,7 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-112816";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-113247";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
