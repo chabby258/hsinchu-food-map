@@ -482,7 +482,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:46</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:48</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -607,7 +607,7 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-114618";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-114805";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1284,6 +1284,7 @@ function showSheet(id){
     <div class="st ${x.k}${x.soon?" soon":""}">${esc(x.t)}</div>${s.note?`<div class="note">${esc(s.note)}</div>`:""}${s.memo?`<div class="memo"><b>我的筆記</b>${esc(s.memo)}</div>`:""}</div></div>
   ${week?`<ul class="week">${week}</ul>`:""}
   <div class="addr">${esc(s.addr)} <button type="button" class="gomap" data-gomap="${s.id}">在地圖上看 →</button></div>
+  <div class="acts big"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">導航過去</a><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button></div>
   ${window.pubNotesHTML?window.pubNotesHTML(s.id):""}<section class="notes"><h4>${window.cloudOn?OWNER+"的心得":"我的心得"}${noteSummary(s.id)?`<small>${noteSummary(s.id)}</small>`:""}</h4>
     ${notesOf(s.id).map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}<button type="button" class="del" data-del="${esc(n.k)}">刪除</button></div>${n.p?`<button type="button" class="nphoto" data-photo="${esc(n.k)}">${window.photoThumb&&photoThumb(n.k)?`<img src="${photoThumb(n.k)}" alt="照片">`:`${art("camera",24)}照片`}</button>`:""}${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")||`<p class="empty2">還沒寫過心得，吃完回來記一下吧！</p>`}
     ${window.cloudIsOwner||!window.cloudOn?`<form class="nf" data-nf="${s.id}">
@@ -1295,7 +1296,7 @@ function showSheet(id){
       <input type="hidden" name="r" value="0"><button type="button" class="savebtn" data-save="${s.id}">記下來</button><span class="savemsg" role="status"></span>
     </form>`:`<p class="loginhint">只有我們兩個可以記心得喔（登入在「吃吃存摺」那頁最下面）</p>`}
   </section>
-  <div class="acts big"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">導航過去</a><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button></div>`;
+`;
   sheet.hidden=false;document.body.classList.add("sheet-open");
 }
 function closeSheet(){sheet.hidden=true;sheetId=null;document.body.classList.remove("sheet-open");document.querySelectorAll(".hot").forEach(e=>e.classList.remove("hot"))}
