@@ -457,7 +457,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
 <main>
   <div id="map" aria-label="新竹美食地圖"></div>
   <section>
-    <p class="hint" id="hint">營業時間是 2026/12/8 從 Google 地圖抓的；不定休的店出門前再確認一下。時間不對可以按「改營業時間」。</p>
+    <p class="hint" id="hint">營業時間是 2026/12/8 從 Google 地圖抓的；不定休的店出門前再確認一下。時間不對，點開店家就能改。</p>
     <div class="list" id="list"></div>
   </section>
 </main>
@@ -482,7 +482,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:48</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:51</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -577,6 +577,10 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 .pkc[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--btx)}
 .pkrow small{font-size:15px;color:var(--brown);white-space:nowrap}
 .pkrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.acts.big .gomap{margin:0;font-size:19px;padding:6px 14px;min-height:44px}
+.hedit{display:flex;justify-content:flex-end;margin:-2px 0 6px}
+.hedit button{border:2px solid var(--plum);background:var(--bg);font-size:16px;padding:2px 10px;min-height:34px;color:var(--ink)}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-label="店家介紹" hidden></div>
 <button class="topbtn" id="topBtn" type="button" aria-label="回到最上面">TOP</button>
@@ -607,7 +611,7 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-114805";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-115124";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1258,7 +1262,7 @@ function render(){window.afterRender&&setTimeout(window.afterRender);
       <div class="meta"><span class="tag">${s.g}</span>${PRICE[s.id]?`<span class="tag">每人約 ${esc(PRICE[s.id])}</span>`:""}${/不定/.test(s.note)?`<span class="tag warn">不定休・出發前先確認</span>`:""}${/預約|訂位/.test(s.memo+s.note)&&!/沒有訂位|無訂位/.test(s.note)?`<span class="tag warn">記得先訂位</span>`:""}</div>
       <div class="far">${travel(s.dd,originNow().label)}</div><div class="kwl">${esc(s.kw)}</div>${noteSummary(s.id)?`<div class="ate">${noteSummary(s.id)}</div>`:pubSummary(s.id)?`<div class="ate">${pubSummary(s.id)}</div>`:""}<div class="meals">${(mealsOf(s.id)||[]).length?"適合："+mealsOf(s.id).join("・"):"時段待補"}</div>
       ${s.note?`<div class="note">${esc(s.note)}</div>`:""}${s.memo?`<div class="memo"><b>我的筆記</b>${esc(s.memo)}</div>`:""}
-      <div class="acts lite"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+" "+s.addr)}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button>${window.cloudIsOwner||!window.cloudOn?`<button type="button" class="wr" data-write="${s.id}">寫心得</button>`:""}</div>
+      ${window.cloudIsOwner||!window.cloudOn?`<div class="acts lite"><button type="button" class="wr" data-write="${s.id}">寫心得</button></div>`:""}
     </div></article>`}).join(""):`<div class="empty">${art("noodle",80)}<p>${st.me?"附近 3 公里內沒有符合的店":"沒有符合條件的店"}，換個條件看看～</p></div>`;
 }
 function focus(id,fromMap){
@@ -1282,9 +1286,9 @@ function showSheet(id){
     <div class="meta"><span class="tag">${s.g}</span>${/不定/.test(s.note)?`<span class="tag warn">不定休・出發前先確認</span>`:""}${/預約|訂位/.test(s.memo+s.note)&&!/沒有訂位|無訂位/.test(s.note)?`<span class="tag warn">記得先訂位</span>`:""}</div>
     <p class="intro">評論最常提到：<b class="kw">${esc(s.kw)}</b>。${(mealsOf(s.id)||[]).length?"適合"+mealsOf(s.id).join("、")+"去吃":"營業時間待補，還不知道適合什麼時段"}。${travel(dist(originNow().p,s),originNow().label)}。</p>
     <div class="st ${x.k}${x.soon?" soon":""}">${esc(x.t)}</div>${s.note?`<div class="note">${esc(s.note)}</div>`:""}${s.memo?`<div class="memo"><b>我的筆記</b>${esc(s.memo)}</div>`:""}</div></div>
-  ${week?`<ul class="week">${week}</ul>`:""}
-  <div class="addr">${esc(s.addr)} <button type="button" class="gomap" data-gomap="${s.id}">在地圖上看 →</button></div>
-  <div class="acts big"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">導航過去</a><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button></div>
+  ${week?`<ul class="week">${week}</ul>`:""}<div class="hedit"><button type="button" data-edit="${s.id}">${HOURS[s.id]?"營業時間不對？改一下":"填營業時間"}</button></div>
+  <div class="addr">${esc(s.addr)}</div>
+  <div class="acts big"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">導航過去</a><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Google 地圖</a><button type="button" class="gomap" data-gomap="${s.id}">在地圖上看</button></div>
   ${window.pubNotesHTML?window.pubNotesHTML(s.id):""}<section class="notes"><h4>${window.cloudOn?OWNER+"的心得":"我的心得"}${noteSummary(s.id)?`<small>${noteSummary(s.id)}</small>`:""}</h4>
     ${notesOf(s.id).map(n=>`<article class="nt"><div class="nh"><span>${esc(n.d)}</span>${n.r?`<span class="stars">${stars(n.r)}</span>`:""}<button type="button" class="del" data-del="${esc(n.k)}">刪除</button></div>${n.p?`<button type="button" class="nphoto" data-photo="${esc(n.k)}">${window.photoThumb&&photoThumb(n.k)?`<img src="${photoThumb(n.k)}" alt="照片">`:`${art("camera",24)}照片`}</button>`:""}${n.o?`<div class="ord">點了：${esc(n.o)}</div>`:""}${n.t?`<p>${esc(n.t)}</p>`:""}</article>`).join("")||`<p class="empty2">還沒寫過心得，吃完回來記一下吧！</p>`}
     ${window.cloudIsOwner||!window.cloudOn?`<form class="nf" data-nf="${s.id}">
