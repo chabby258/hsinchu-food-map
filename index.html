@@ -482,7 +482,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:42</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:46</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -570,6 +570,11 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 .pkrow:hover{border-color:var(--plum);background:var(--soft)}
 .pkrow .hand,.pkrow svg{width:52px;height:52px}
 .nf.flash{outline:3px solid var(--teal);outline-offset:4px}
+.pkcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex:none;scrollbar-width:thin}
+.pkc{flex:none;display:inline-flex;align-items:center;gap:3px;border:2px solid var(--sage);background:var(--paper);padding:2px 10px 2px 4px;min-height:42px;font-size:16px;color:var(--ink);white-space:nowrap}
+.pkc[data-pc=""]{padding:2px 12px}
+.pkc .hand,.pkc svg{width:30px;height:30px}
+.pkc[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--btx)}
 .pkrow small{font-size:15px;color:var(--brown);white-space:nowrap}
 .pkrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
@@ -578,6 +583,7 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 <dialog id="pick" aria-label="今天吃了哪一家">
   <div class="pkhead"><h2>今天吃了哪一家？</h2><button type="button" class="pkx" data-pkclose aria-label="關掉">✕</button></div>
   <div class="srch pksrch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="pkQ" placeholder="打店名的一兩個字就好" autocomplete="off"></div>
+  <div class="pkcats" id="pkCats" role="group" aria-label="分類"></div>
   <p class="pkhint" id="pkHint"></p>
   <div class="pklist" id="pkList"></div>
 </dialog>
@@ -601,7 +607,7 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-114211";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-114618";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1494,8 +1500,8 @@ window.FOOD={LIVE,map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOP
    const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t;const x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
    const fmt=d=>d<1?Math.round(d*1000/10)*10+" 公尺":d.toFixed(1)+" 公里";
    const row=s=>`<button type="button" class="pkrow" data-pk="${s.id}">${F.dish(s.id,52)}<span class="nm">${esc(s.name.replace(/[（(].*$/,""))}</span><small>${here?fmt(km(here,s)):s.g}</small></button>`;
-   const draw=()=>{const q=pq.value.trim().toLowerCase();let L=F.LIVE.slice();
-     if(q){L=L.filter(s=>(s.name+" "+s.kw+" "+s.g).toLowerCase().includes(q));if(here)L.sort((a,b)=>km(here,a)-km(here,b));pl.innerHTML=L.length?L.map(row).join(""):`<p class="pkhint">找不到「${esc(pq.value)}」，換個字試試看</p>`;return}
+   let cat="";const draw=()=>{const q=pq.value.trim().toLowerCase();let L=F.LIVE.slice();if(cat)L=L.filter(s=>s.g===cat);
+     if(q||cat){if(q)L=L.filter(s=>(s.name+" "+s.kw+" "+s.g).toLowerCase().includes(q));if(here)L.sort((a,b)=>km(here,a)-km(here,b));pl.innerHTML=L.length?L.map(row).join(""):`<p class="pkhint">${q?`找不到「${esc(pq.value)}」，換個字試試看`:"這個分類沒有店"}</p>`;return}
      let h="";
      if(here){L.sort((a,b)=>km(here,a)-km(here,b));h+=`<h3 class="pkh">離你最近</h3>`+L.slice(0,6).map(row).join("")}
      let rec=[];try{rec=JSON.parse(localStorage.getItem("hf-recent")||"[]").map(i=>F.SHOPS[i]).filter(s=>s&&F.LIVE.includes(s))}catch(e){}
@@ -1503,7 +1509,10 @@ window.FOOD={LIVE,map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOP
      const rest=here?L.slice(6):L.slice().sort((a,b)=>a.g.localeCompare(b.g));
      h+=`<h3 class="pkh">${here?"其他的店（由近到遠）":"全部的店"}</h3>`+rest.map(row).join("");
      pl.innerHTML=h};
-   const open=()=>{pq.value="";here=null;ph.textContent="正在找你的位置，附近的店會排最前面…";draw();dlg.showModal();
+   const pc=document.getElementById("pkCats");
+   const buildCats=()=>{pc.innerHTML=`<button type="button" class="pkc" data-pc="" aria-pressed="true">全部</button>`+[...document.querySelectorAll("#chips .chip")].map(b=>{const g=b.dataset.cat,ic=b.querySelector(".hand,svg");return `<button type="button" class="pkc" data-pc="${esc(g)}" aria-pressed="false">${ic?ic.outerHTML:""}${esc(g)}</button>`}).join("")};
+   pc.addEventListener("click",e=>{const b=e.target.closest("[data-pc]");if(!b)return;cat=b.dataset.pc;pc.querySelectorAll("[data-pc]").forEach(x=>x.setAttribute("aria-pressed",x===b));b.scrollIntoView({inline:"nearest",block:"nearest"});pl.scrollTop=0;draw()});
+   const open=()=>{pq.value="";here=null;cat="";buildCats();ph.textContent="正在找你的位置，附近的店會排最前面…";draw();dlg.showModal();
      if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lng:p.coords.longitude};ph.textContent="附近的店排在最前面，也可以直接打店名找。";if(!pq.value)draw();else draw()},()=>{ph.textContent="沒有拿到位置也沒關係，打店名找就好。"},{enableHighAccuracy:true,timeout:8000,maximumAge:120000});
      else ph.textContent="打店名找就好。";
      setTimeout(()=>{if(matchMedia("(min-width:861px)").matches)pq.focus()},50)};
