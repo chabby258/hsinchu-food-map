@@ -470,6 +470,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
     <div class="ns"><small>平均幾顆星</small><b id="nsAvg">–</b><span id="nsAvgS"></span></div>
     <div class="ns"><small>最常去</small><b id="nsFav" class="fav">–</b><span id="nsFavN"></span></div>
   </div>
+  <button type="button" class="pickbig" id="pickBig" hidden>今天吃了哪一家？<b>點這裡寫心得</b></button>
   <h3 class="nph">吃吃足跡 <small>每天吃了什麼</small></h3>
   <div class="foot">
     <div class="fhead"><button type="button" data-cm="-1" aria-label="上個月">‹</button><b id="fMonth"></b><button type="button" data-cm="1" aria-label="下個月">›</button></div>
@@ -481,7 +482,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:32</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:42</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -551,9 +552,35 @@ body[data-v=map].fopen #drawBtn{display:none!important}
   .seg button.now{text-decoration:underline 2px;text-underline-offset:5px}
   .seg button.now[aria-pressed=true]{text-decoration-color:var(--btx)}
 }
+
+/* 寫心得：快速找店 */
+.acts .wr{background:var(--plum)!important;color:var(--btx)!important;-webkit-text-stroke:.3px var(--btx)}
+.pickbig{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:14px 0 4px;padding:14px;background:var(--plum);color:var(--btx);border:3px solid var(--ink);font-size:22px;-webkit-text-stroke:.5px var(--btx);box-shadow:0 4px 0 rgba(47,27,37,.2);cursor:pointer}
+.pickbig b{font-weight:400;font-size:17px;opacity:.9;-webkit-text-stroke:0}
+.pickbig[hidden]{display:none}
+#pick{width:min(520px,94vw);max-height:86vh;padding:14px 14px 10px;display:none;flex-direction:column;gap:8px}
+#pick[open]{display:flex}
+.pkhead{display:flex;justify-content:space-between;align-items:center}
+.pkx{border:2px solid var(--plum);background:var(--bg);width:40px;height:40px;font-size:20px}
+.pksrch{margin:0!important;max-width:none!important}
+.pkhint{margin:0!important;font-size:16px!important;color:var(--brown)!important}
+.pklist{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.pkh{font-size:16px;color:var(--plum);margin:6px 0 0}
+.pkrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;border:2px solid var(--sage);background:var(--paper);padding:4px 8px;font-size:18px;color:var(--ink);cursor:pointer}
+.pkrow:hover{border-color:var(--plum);background:var(--soft)}
+.pkrow .hand,.pkrow svg{width:52px;height:52px}
+.nf.flash{outline:3px solid var(--teal);outline-offset:4px}
+.pkrow small{font-size:15px;color:var(--brown);white-space:nowrap}
+.pkrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-label="店家介紹" hidden></div>
 <button class="topbtn" id="topBtn" type="button" aria-label="回到最上面">TOP</button>
+<dialog id="pick" aria-label="今天吃了哪一家">
+  <div class="pkhead"><h2>今天吃了哪一家？</h2><button type="button" class="pkx" data-pkclose aria-label="關掉">✕</button></div>
+  <div class="srch pksrch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input type="search" id="pkQ" placeholder="打店名的一兩個字就好" autocomplete="off"></div>
+  <p class="pkhint" id="pkHint"></p>
+  <div class="pklist" id="pkList"></div>
+</dialog>
 <dialog id="bk">
   <h2>備份／還原心得</h2>
   <p>心得和改過的營業時間只存在這台裝置的瀏覽器裡。換手機或清除瀏覽器資料前，先複製下面這段存起來；到新裝置貼上再按「還原」就回來了。</p>
@@ -574,7 +601,7 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-113247";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-114211";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1225,7 +1252,7 @@ function render(){window.afterRender&&setTimeout(window.afterRender);
       <div class="meta"><span class="tag">${s.g}</span>${PRICE[s.id]?`<span class="tag">每人約 ${esc(PRICE[s.id])}</span>`:""}${/不定/.test(s.note)?`<span class="tag warn">不定休・出發前先確認</span>`:""}${/預約|訂位/.test(s.memo+s.note)&&!/沒有訂位|無訂位/.test(s.note)?`<span class="tag warn">記得先訂位</span>`:""}</div>
       <div class="far">${travel(s.dd,originNow().label)}</div><div class="kwl">${esc(s.kw)}</div>${noteSummary(s.id)?`<div class="ate">${noteSummary(s.id)}</div>`:pubSummary(s.id)?`<div class="ate">${pubSummary(s.id)}</div>`:""}<div class="meals">${(mealsOf(s.id)||[]).length?"適合："+mealsOf(s.id).join("・"):"時段待補"}</div>
       ${s.note?`<div class="note">${esc(s.note)}</div>`:""}${s.memo?`<div class="memo"><b>我的筆記</b>${esc(s.memo)}</div>`:""}
-      <div class="acts lite"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+" "+s.addr)}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button></div>
+      <div class="acts lite"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+" "+s.addr)}" target="_blank" rel="noopener">Google 地圖</a><button type="button" data-edit="${s.id}">${HOURS[s.id]?"改營業時間":"填營業時間"}</button>${window.cloudIsOwner||!window.cloudOn?`<button type="button" class="wr" data-write="${s.id}">寫心得</button>`:""}</div>
     </div></article>`}).join(""):`<div class="empty">${art("noodle",80)}<p>${st.me?"附近 3 公里內沒有符合的店":"沒有符合條件的店"}，換個條件看看～</p></div>`;
 }
 function focus(id,fromMap){
@@ -1239,6 +1266,7 @@ function focus(id,fromMap){
 const sheet=document.getElementById("sheet");let sheetId=null;
 const HOME=PLACES[0];
 function showSheet(id){
+  try{const r=JSON.parse(localStorage.getItem("hf-recent")||"[]").filter(x=>x!==id);r.unshift(id);localStorage.setItem("hf-recent",JSON.stringify(r.slice(0,6)))}catch(e){}
   sheetId=id;const s=SHOPS[id],x=status(s),h=HOURS[id],d=new Date().getDay();
   const week=h&&Object.keys(h).length?[1,2,3,4,5,6,0].map(k=>`<li class="${k===d?"today":""}"><span>${"日一二三四五六"[k]}</span>${h[k]===undefined?"—":h[k].length?esc(h[k].join("、")):"休息"}</li>`).join(""):"";
   const fromHome=dist(HOME,s);
@@ -1346,6 +1374,7 @@ fromBtns.forEach(b=>b.addEventListener("click",()=>{
 }));
 listEl.addEventListener("click",e=>{
   const ed=e.target.closest("[data-edit]");if(ed){openEdit(+ed.dataset.edit);return}
+  const wr=e.target.closest("[data-write]");if(wr){window.writeNote(+wr.dataset.write);return}
   if(e.target.closest("a"))return;
   const c=e.target.closest(".card");if(c)focus(+c.dataset.id,false);
 });
@@ -1459,6 +1488,33 @@ window.FOOD={LIVE,map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOP
   }
   document.querySelector(".fhead").addEventListener("click",e=>{const b=e.target.closest("[data-cm]");if(!b)return;calM=new Date(calM.getFullYear(),calM.getMonth()+ +b.dataset.cm,1);drawFoot(lastAll)});
   document.getElementById("fCal").addEventListener("click",e=>{const d=e.target.closest("[data-shop]");if(d)F.showSheet(+d.dataset.shop)});
+  /* 寫心得：快速找店（附近的店排前面） */
+  {const dlg=document.getElementById("pick"),pq=document.getElementById("pkQ"),pl=document.getElementById("pkList"),ph=document.getElementById("pkHint");
+   let here=null;
+   const km=(a,b)=>{const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t;const x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+   const fmt=d=>d<1?Math.round(d*1000/10)*10+" 公尺":d.toFixed(1)+" 公里";
+   const row=s=>`<button type="button" class="pkrow" data-pk="${s.id}">${F.dish(s.id,52)}<span class="nm">${esc(s.name.replace(/[（(].*$/,""))}</span><small>${here?fmt(km(here,s)):s.g}</small></button>`;
+   const draw=()=>{const q=pq.value.trim().toLowerCase();let L=F.LIVE.slice();
+     if(q){L=L.filter(s=>(s.name+" "+s.kw+" "+s.g).toLowerCase().includes(q));if(here)L.sort((a,b)=>km(here,a)-km(here,b));pl.innerHTML=L.length?L.map(row).join(""):`<p class="pkhint">找不到「${esc(pq.value)}」，換個字試試看</p>`;return}
+     let h="";
+     if(here){L.sort((a,b)=>km(here,a)-km(here,b));h+=`<h3 class="pkh">離你最近</h3>`+L.slice(0,6).map(row).join("")}
+     let rec=[];try{rec=JSON.parse(localStorage.getItem("hf-recent")||"[]").map(i=>F.SHOPS[i]).filter(s=>s&&F.LIVE.includes(s))}catch(e){}
+     if(rec.length)h+=`<h3 class="pkh">最近看過</h3>`+rec.slice(0,4).map(row).join("");
+     const rest=here?L.slice(6):L.slice().sort((a,b)=>a.g.localeCompare(b.g));
+     h+=`<h3 class="pkh">${here?"其他的店（由近到遠）":"全部的店"}</h3>`+rest.map(row).join("");
+     pl.innerHTML=h};
+   const open=()=>{pq.value="";here=null;ph.textContent="正在找你的位置，附近的店會排最前面…";draw();dlg.showModal();
+     if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lng:p.coords.longitude};ph.textContent="附近的店排在最前面，也可以直接打店名找。";if(!pq.value)draw();else draw()},()=>{ph.textContent="沒有拿到位置也沒關係，打店名找就好。"},{enableHighAccuracy:true,timeout:8000,maximumAge:120000});
+     else ph.textContent="打店名找就好。";
+     setTimeout(()=>{if(matchMedia("(min-width:861px)").matches)pq.focus()},50)};
+   window.writeNote=id=>{if(dlg.open)dlg.close();F.showSheet(id);setTimeout(()=>{const f=document.querySelector(`.sheet [data-nf="${id}"]`)||document.querySelector(`[data-nf="${id}"]`);if(f){f.scrollIntoView({behavior:"smooth",block:"center"});f.classList.add("flash");setTimeout(()=>f.classList.remove("flash"),1600)}},350)};
+   window.openPick=open;
+   pq.addEventListener("input",draw);
+   pl.addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(b)window.writeNote(+b.dataset.pk)});
+   dlg.addEventListener("click",e=>{if(e.target.closest("[data-pkclose]")||e.target===dlg)dlg.close()});
+   const pb=document.getElementById("pickBig");pb.addEventListener("click",open);
+   const showPB=()=>{pb.hidden=!(window.cloudIsOwner||!window.cloudOn)};showPB();setInterval(showPB,3000);
+  }
   document.getElementById("fMap").addEventListener("click",()=>{const ab=document.getElementById("ateBtn");if(ab.getAttribute("aria-pressed")!=="true")ab.click();go("map")});
   document.getElementById("npSw").addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(b){npSrc=b.dataset.src;npPicked=true;drawNotes()}});
   document.getElementById("npGrid").addEventListener("click",e=>{const r=e.target.closest("[data-shop]");if(r)F.showSheet(+r.dataset.shop)});
