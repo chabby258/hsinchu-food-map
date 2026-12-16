@@ -482,7 +482,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:55</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 13:26</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -592,6 +592,8 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 .shmore summary{cursor:pointer;font-size:18px;color:var(--plum);padding:4px 0}
 .shmore[open] summary{margin-bottom:6px}
 .sh-top .kwl{margin-top:4px}
+html,body{overflow-anchor:none}
+.ate1{display:inline-block;margin:4px 0;padding:1px 10px;background:var(--soft);color:var(--plum);font-size:16px}
 @media(max-width:600px){.sh-top{grid-template-columns:96px minmax(0,1fr)!important}.sh-top svg,.sh-top img.hand{width:96px!important;height:96px!important}}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-label="店家介紹" hidden></div>
@@ -623,7 +625,7 @@ body[data-v=map].fopen #drawBtn{display:none!important}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-115528";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-132657";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1308,10 +1310,13 @@ function showSheet(id){
     </form>`:`<p class="loginhint">只有我們兩個可以記心得喔（登入在「吃吃存摺」那頁最下面）</p>`}
   </section>`;
   const KW=`${s.kw?`<div class="kwl">${esc(s.kw)}</div>`:""}<div class="far">${travel(dist(originNow().p,s),originNow().label)}${(mealsOf(s.id)||[]).length?"・適合"+mealsOf(s.id).join("、"):""}</div>`;
+  const top0=card?card.getBoundingClientRect().top:0;
   if(sheet.classList.contains("inline")){sheet.classList.remove("inline");document.querySelectorAll(".card.open").forEach(c=>c.classList.remove("open"));document.body.appendChild(sheet)}
   if(card){
     sheet.innerHTML=WEEK+ADDR+ACTS+NOTES+`<button type="button" class="fold" data-close>收起來 ▲</button>`;
     sheet.classList.add("inline");card.classList.add("open");card.appendChild(sheet);sheet.hidden=false;
+    const d=card.getBoundingClientRect().top-top0;if(Math.abs(d)>2)scrollBy(0,d);
+    const t=card.getBoundingClientRect().top;if(t<60||t>innerHeight-120)scrollBy(0,t-70);
     return;
   }
   if(mode==="notes"){
@@ -1319,7 +1324,7 @@ function showSheet(id){
   <div class="sh-mini">${dish(s.id,72)}<div><h3>${esc(s.name)}</h3>${ST}</div></div>`+NOTES+`<details class="shmore"><summary>店家介紹、營業時間、導航</summary>${META}${KW}${NM}${WEEK}${ADDR}${ACTS}</details>`;
   }else{
     sheet.innerHTML=`<button class="x" type="button" aria-label="關閉" data-close>×</button>
-  <div class="sh-top">${dish(s.id,130)}<div><h3>${esc(s.name)}</h3>${ST}${META}${KW}${NM}</div></div>`+WEEK+ADDR+ACTS+NOTES;
+  <div class="sh-top">${dish(s.id,130)}<div><h3>${esc(s.name)}</h3>${ST}${META}${KW}${noteSummary(s.id)?`<div class="ate1">我們吃過：${noteSummary(s.id)}</div>`:""}${NM}</div></div>`+WEEK+ADDR+ACTS;
   }
   sheet.hidden=false;document.body.classList.add("sheet-open");
 }
