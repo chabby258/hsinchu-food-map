@@ -149,9 +149,9 @@ h1{margin:0;white-space:nowrap;font-size:clamp(34px,min(5.2vw,9.5vw - 4px),76px)
         <button data-list="晚餐" aria-pressed="false">晚餐</button>
         <button data-list="宵夜" aria-pressed="false">宵夜</button>
       </div>
-    <div class="chips" id="chips" role="group" aria-label="分類"></div>
     <div class="qrow"><button class="tog" id="openBtn" aria-pressed="false">營業中</button><button class="tog" id="freshBtn" aria-pressed="false">沒吃過</button><button class="tog" id="ateBtn" aria-pressed="false">吃過的</button><button type="button" class="tog morebtn" id="moreBtn" aria-expanded="false">篩選<b></b><i aria-hidden="true">▾</i></button></div>
     <div class="more" id="moreBox">
+      <div class="mline"><span class="ml">分類</span><div class="chips" id="chips" role="group" aria-label="分類"></div></div>
       <div class="mline"><span class="ml">價位</span><span class="seg" role="group" aria-label="價位" id="priceSeg"><button data-price="all" aria-pressed="true">不限價位</button><button data-price="200 以內" aria-pressed="false">$200 以內</button><button data-price="200–400" aria-pressed="false">$200–400</button><button data-price="400 以上" aria-pressed="false">$400 以上</button></span></div>
       <div class="mline"><span class="ml">附近</span><div class="from" role="group" aria-label="從哪裡找附近"><button data-from="gps" aria-pressed="false">我現在的位置</button><button data-from="home" aria-pressed="false">家</button><button data-from="w1" aria-pressed="false">張忠謀大樓</button><button data-from="w2" aria-pressed="false">縣政府</button></div><button class="tog" id="nearSort" aria-pressed="false">由近到遠</button></div>
     </div>
@@ -481,7 +481,7 @@ body[data-v=map].fopen .qrow{grid-template-columns:repeat(3,1fr)}
   <div class="npgrid" id="npGrid"></div>
   <h3 class="nph">吃過的紀錄</h3>
   <div id="npList"></div>
-  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:18</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
+  <div class="npsync"><h3>備份與同步 <small class="ver">版本 12/16 11:28</small></h3><p>只有我們兩個登入後可以寫心得，寫好會同步到雲端，所有人打開網站都看得到。</p><div class="npbtns"><button type="button" class="bkbtn" id="bkOpen">備份／還原我的心得</button> <button type="button" class="bkbtn" id="cloudBtn" hidden>☁ 登入同步心得</button> <span id="cloudMsg" class="cloudmsg"></span></div></div>
 </section>
 
 <style>
@@ -525,6 +525,13 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 .drawq,#drawBtn,.phbtn{display:inline-flex!important;align-items:center;justify-content:center;gap:4px}
 .drawq .hand,#drawBtn .hand,.phbtn .hand,.drawq svg.hand,#drawBtn svg.hand,.phbtn svg.hand{width:30px;height:30px;flex:none;margin:-4px 0}
 .mapq .drawq{gap:1px;padding:3px 7px 3px 4px!important}.mapq .drawq .hand{width:26px;height:26px}
+
+/* 分類收進「篩選」 */
+.more .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:1 1 100%;overflow:visible;padding:0}
+.more .chip{justify-content:flex-start;padding:2px 3px;min-height:44px;font-size:16px;white-space:nowrap;gap:2px}.more .chip .hand{width:30px;height:30px;flex:none}
+@media(min-width:701px){.more .chips{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.more .chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:var(--btx)}.more .chip[aria-pressed=true] .n{color:var(--btx)}
+body[data-v=map].fopen #drawBtn{display:none!important}
 </style>
 <div class="sheet" id="sheet" role="dialog" aria-label="店家介紹" hidden></div>
 <button class="topbtn" id="topBtn" type="button" aria-label="回到最上面">TOP</button>
@@ -548,7 +555,7 @@ dialog p{font-size:18px;margin:4px 0 10px;color:var(--plum)}
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-111845";
+<script>/* 張恩和璿璿一起寫的心得：「我們的吃吃存摺」 */const OWNER="我們",BOOK="我們的吃吃存摺";const BUILD="20261216-112816";
 /* 檢查有沒有新版（iPhone 主畫面 App 會一直用舊的，所以自己檢查） */
 (()=>{const chk=()=>{if(location.protocol!=="https:")return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j||!j.v||j.v===BUILD)return;let n=0;try{n=+sessionStorage.getItem("upd-"+j.v)||0}catch(_){}if(n>=2)return;
@@ -1077,7 +1084,7 @@ hand(`<path d="M20 3l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#E3D26F"
 hand(`<path d="M23 36C6 24 2 14 8 7c5-5 12-3 15 3 3-6 10-8 15-3 6 7 2 17-15 29z" fill="#d97a6a" stroke="#4a3328" stroke-width="1.3"/>`,"0 0 46 40",46,40,"left:44%;top:82%")+
 hand(`<circle cx="8" cy="8" r="5" fill="#CA895F" stroke="#4a3328" stroke-width="1.2"/><circle cx="24" cy="14" r="3.5" fill="#E3D26F" stroke="#4a3328" stroke-width="1.2"/>`,"0 0 32 24",32,24,"left:40%;top:4%");}
 const chips=document.getElementById("chips");
-chips.innerHTML=GROUPS.map(([g,a])=>{const n=LIVE.filter(x=>x.g===g).length;return n?`<button class="chip" data-cat="${g}" aria-pressed="false">${art(a,34)}${g}<span class="n">${n}</span></button>`:""}).join("");
+chips.innerHTML=GROUPS.map(([g,a])=>{const n=LIVE.filter(x=>x.g===g).length;return n?`<button class="chip" data-cat="${g}" aria-pressed="false">${art(a,30)}${g}<span class="n">${n}</span></button>`:""}).join("");
 
 /* ---------- 地圖 ---------- */
 const map=L.map("map",{zoomControl:true}).setView([24.808,120.99],13);map.zoomControl.setPosition("topright");
@@ -1486,7 +1493,7 @@ window.FOOD={LIVE,map,focus,closeSheet,status,visible,mealsOf,MEALS,st,setQ,SHOP
   /* 店家頁：「篩選」收合價位、附近 */
   {const mb=document.getElementById("moreBtn"),mx=document.getElementById("moreBox");
    const P=x=>x&&x.getAttribute("aria-pressed")==="true";
-   const upd=()=>{let n=0;if(!P(document.querySelector('[data-price="all"]')))n++;if(P(document.getElementById("nearSort")))n++;if(document.querySelector('.from button[aria-pressed="true"]'))n++;mb.querySelector("b").textContent=n||""};
+   const upd=()=>{let n=0;if(!P(document.querySelector('[data-price="all"]')))n++;if(P(document.getElementById("nearSort")))n++;if(document.querySelector('.from button[aria-pressed="true"]'))n++;n+=document.querySelectorAll('.chip[aria-pressed="true"]').length;mb.querySelector("b").textContent=n||""};
    mb.addEventListener("click",()=>{const o=!mx.classList.contains("on");mx.classList.toggle("on",o);mb.setAttribute("aria-expanded",o)});
    document.querySelector(".bar").addEventListener("click",()=>setTimeout(upd,0));upd();}
   dbg.addEventListener("click",e=>{
